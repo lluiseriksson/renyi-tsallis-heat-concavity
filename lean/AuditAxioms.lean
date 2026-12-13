@@ -1,0 +1,30 @@
+import RenyiTsallisHeat
+
+#print axioms RenyiTsallisHeat.tangential_drift_cs_identity
+#print axioms RenyiTsallisHeat.tangential_drift_cs_ineq
+#print axioms RenyiTsallisHeat.tsallis_rank2_sos_identity
+#print axioms RenyiTsallisHeat.tsallis_rank2_sos_nonneg
+#print axioms RenyiTsallisHeat.alpha3_sos_identity
+#print axioms RenyiTsallisHeat.alpha3_sos_nonneg
+#print axioms RenyiTsallisHeat.alpha3_renyi_surplus
+#print axioms RenyiTsallisHeat.alpha3_renyi_beta_nonneg_iff
+#print axioms RenyiTsallisHeat.unified_det3_num_nonneg
+#print axioms RenyiTsallisHeat.unified_denom_pos
+#print axioms RenyiTsallisHeat.dim2_beta_mid_pos
+#print axioms RenyiTsallisHeat.dim3_beta_mid_pos
+#print axioms RenyiTsallisHeat.dim4_beta_mid_nonneg
+#print axioms RenyiTsallisHeat.dim1_sos_discriminant_identity
+#print axioms RenyiTsallisHeat.dim1_wyg_root_identity
+#print axioms RenyiTsallisHeat.std_bochner_discriminant_identity
+#print axioms RenyiTsallisHeat.sos_det3_cleared_pos
+#print axioms RenyiTsallisHeat.sos_beta_factors_pos
+#print axioms RenyiTsallisHeat.student_t_vertex_vanishing
+#print axioms RenyiTsallisHeat.student_t_integrability_margin
+#print axioms RenyiTsallisHeat.two_scale_dilution_lemma
+#print axioms RenyiTsallisHeat.barenblatt_alpha3_dim32_witness
+#print axioms RenyiTsallisHeat.barenblatt_alpha3_dim31_pos
+#print axioms RenyiTsallisHeat.barenblatt_high_dim_leading_identity
+#print axioms RenyiTsallisHeat.barenblatt_upper_cleared_pos
+#print axioms RenyiTsallisHeat.shannon_rigidity_platykurtic_pos
+#print axioms RenyiTsallisHeat.shannon_rigidity_leptokurtic_pos
+#print axioms RenyiTsallisHeat.shannon_rigidity_unique_zero

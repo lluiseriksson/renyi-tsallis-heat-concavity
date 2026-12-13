@@ -1,0 +1,10 @@
+name = "renyi_tsallis_heat"
+version = "1.0.0"
+
+[[lean_lib]]
+name = "RenyiTsallisHeat"
+leanOptions = { warningAsError = true }
+
+[[lean_lib]]
+name = "AuditAxioms"
+leanOptions = { warningAsError = true }

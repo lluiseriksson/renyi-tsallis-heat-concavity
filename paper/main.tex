@@ -1,0 +1,950 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!60!black,
+  pdftitle={Exact Phase Diagrams for Tsallis Entropy, Renyi Entropy, and Costa Renyi Entropy Power Concavity along the Heat Flow},
+  pdfauthor={Lluis Eriksson}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\Hess}{\nabla^2}
+\newcommand{\divg}{\operatorname{div}}
+\newcommand{\aT}{\alpha_{\mathrm{T}}^-}
+\newcommand{\aR}{\alpha_{\mathrm{R}}^+}
+\newcommand{\beff}{\beta_{\mathrm{eff}}}
+\newcommand{\bSOS}{\beta_{\mathrm{SOS}}}
+
+\title{\textbf{Exact Phase Diagrams for Tsallis Entropy, R\'enyi Entropy, and Costa R\'enyi Entropy Power Concavity along the Heat Flow}}
+\author{Llu\'is Eriksson}
+\date{December 13, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Costa's 1985 concavity theorem establishes that the Shannon entropy power $N_1(u_t) = (2\pi e)^{-1}\exp(\frac{2}{n} h_1(u_t))$ is concave in time along the Euclidean heat flow $\partial_t u = \Delta u$ on $\R^n$. Over the past decade, and intensely in 2025 and 2026, substantial work has investigated whether concavity persists for the one-parameter Tsallis entropies $S_\alpha(u_t)$, R\'enyi entropies $h_\alpha(u_t)$, and $\beta$-R\'enyi entropy powers $\exp(\frac{\beta}{n} h_\alpha(u_t))$, leaving fundamental questions open regarding the low-order regime $\alpha \in (0, 1)$, the high-order regime $\alpha > 2$, the sharpness of dimension-free bounds, and whether Costa's classical exponent $\beta = 2$ survives for any $\alpha \neq 1$.
+
+We resolve these questions through a unified Bochner and tangential Hessian sum-of-squares framework paired with explicit Student-$t$, two-scale diluted, Barenblatt, and three-point heat-flow constructions. First, we establish the complete, zero-gap phase diagram for Tsallis entropy concavity in every dimension $n \ge 1$: $S_\alpha''(u_t) \le 0$ holds for all smooth positive heat-flow solutions on $\R^n$ if and only if $\alpha \in [\aT(n), 3]$ for $n \ge 2$, where $\aT(n) := \frac{2(n-1)^2}{2n^2+1}$, and $\alpha \in (0, 3]$ for $n = 1$. In particular, even in dimension $n = 2$ where every Gaussian is Tsallis-concave for all $\alpha > 0$, smooth Student-$t$ densities refute Tsallis concavity on $(0, 2/9)$. Second, via a Two-Scale Escort-Weight Dilution Lemma, we prove that $\aT(n)$ is also the exact lower threshold for R\'enyi entropy concavity in every dimension $n \ge 2$, and we determine the complete zero-gap R\'enyi concavity intervals in dimensions $1, 2, 3, 4$: $(0, 3]$ for $n = 1$ (settling Question~2 of Wu, Yu, and Guo for $k = 2$), $[2/9, 3]$ for $n = 2$, $[8/19, 3]$ for $n = 3$, and $[6/11, 3]$ for $n = 4$. Third, we prove Unique Shannon Rigidity for Costa's classical entropy power: in every fixed dimension $n \ge 1$, $\frac{\mathrm{d}^2}{\mathrm{d}t^2}\exp(\frac{2}{n} h_\alpha(u_t)) \le 0$ holds universally if and only if $\alpha = 1$. Fourth, we establish the complete dimension-free classification across all $n \ge 1$ simultaneously: $h_\alpha''(u_t) \le 0$ holds universally if and only if $\alpha \in [1, 2]$, and $\frac{\mathrm{d}^2}{\mathrm{d}t^2}\exp(\frac{\beta}{n} h_\alpha(u_t)) \le 0$ holds universally if and only if $\alpha \in [1, 2]$ and $\beta \le 2(2-\alpha)$, proving exact sharpness of the recent theorems of Wu and Yu (2026). Fifth, we derive closed-form dimension-dependent exponents $\bSOS(\alpha, 1) = \frac{4}{3} - \frac{2\alpha}{9} + \frac{4}{9}\sqrt{2\alpha(3-\alpha)}$ strictly improving Wu, Yu, and Guo (2025) on $(0, 3] \setminus \{1\}$, together with the non-asymptotic phase envelope $2 + \frac{4}{\sqrt{n}+3} \le \aR(n) \le \min(3, 2 + \frac{3}{n^{1/3}} + \frac{3}{n^{2/3}})$ for all $n \ge 5$ and the exact Barenblatt transition between $n = 31$ and $n = 32$ at $\alpha = 3$. Sixth, every sufficiency theorem extends verbatim to complete weighted Riemannian manifolds with Bakry-Emery curvature condition $\Ric_{m,n}(L) \ge 0$ upon replacing $n$ by $m$. All algebraic sum-of-squares identities, polynomial positivity certificates, and counterexample evaluations are independently verified by an AST-audited zero-float exact rational script, 50-digit \texttt{mpmath} quadrature, adversarial \texttt{pytest} tests, and a constructive Lean~4.36.0 \texttt{Init}-only formalization (28 theorems, axioms within $\{\mathrm{propext}, \mathrm{Quot.sound}\}$).
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Let $u_t = P_t u_0$ denote the evolution of a probability density $u_0$ on $\R^n$ under the linear heat equation
+\begin{equation}\label{eq:heat}
+  \partial_t u = \Delta u \qquad \text{on } \R^n \times (0, \infty),
+\end{equation}
+so that $u_t$ is the density of $X_t = X + \sqrt{2t}\,Z$, where $X \sim u_0$ is independent of a standard Gaussian vector $Z \sim \mathcal{N}(0, I_n)$. (Rescaling time $t \mapsto t/2$ passes to $X + \sqrt{t}\,Z$ and $\partial_t u = \frac{1}{2}\Delta u$, preserving the sign of every second time derivative and leaving the dimensionless entropy-power concavity ratio $-n h_\alpha''(t)/(h_\alpha'(t))^2$ invariant.) For an order $\alpha \in (0, \infty) \setminus \{1\}$, the Tsallis entropy $S_\alpha(u)$ and R\'enyi entropy $h_\alpha(u)$ of a probability density $u$ with $I_\alpha(u) := \int_{\R^n} u^\alpha \dd x < \infty$ are defined by
+\begin{equation}\label{eq:entropies}
+  S_\alpha(u) := \frac{1}{1-\alpha}\left(\int_{\R^n} u(x)^\alpha \dd x - 1\right),
+  \qquad
+  h_\alpha(u) := \frac{1}{1-\alpha}\log \int_{\R^n} u(x)^\alpha \dd x,
+\end{equation}
+both extending continuously at $\alpha = 1$ to the differential Shannon entropy $h_1(u) = S_1(u) = -\int_{\R^n} u \log u \dd x$. For any exponent $\beta > 0$, we define the $\beta$-R\'enyi entropy power (up to an irrelevant positive multiplicative constant) by
+\begin{equation}\label{eq:rep}
+  N_{\alpha,\beta}(u) := \exp\!\left(\frac{\beta}{n}\, h_\alpha(u)\right),
+\end{equation}
+so that $\beta = 2$ recovers the classical Shannon-type entropy power $N_\alpha(u) := \exp(\frac{2}{n} h_\alpha(u))$ (normalized up to a constant factor depending only on $\alpha$ and $n$) which grows linearly in $t$ along isotropic Gaussians $\mathcal{N}(0, (\sigma^2 + 2t)I_n)$ for every $\alpha > 0$.
+
+In his landmark paper \cite{Costa1985}, Costa proved that for Shannon entropy ($\alpha = 1$), the classical entropy power $N_1(u_t)$ is concave in $t > 0$ on $\R^n$, a result given streamlined proofs by Dembo \cite{Dembo1989} and Villani \cite{Villani2000} and linked to higher-order entropy derivatives originating with McKean \cite{McKean1966} and Cheng and Geng \cite{ChengGeng2015}. Extending Costa's concavity theorem to $\alpha \neq 1$ has attracted sustained attention. Savar\'e and Toscani \cite{SavareToscani2014} established concavity of a nonlinearly scaled R\'enyi entropy power along the matched \emph{nonlinear} $p$-heat equation (porous medium and fast diffusion), where Barenblatt profiles replace Gaussians. Along the \emph{linear} heat flow \eqref{eq:heat}, Hung \cite{Hung2022} and Wu, Yu, and Guo \cite{WuYuGuo2025} studied derivatives of Tsallis and R\'enyi entropies in dimension $n = 1$, proving concavity of $S_\alpha(u_t)$ and $h_\alpha(u_t)$ for $\alpha \in (0, 3]$, concavity of $N_{\alpha, 1}(u_t)$ for $\alpha \in (0, \frac{3}{2} + \sqrt{2}]$, and concavity of $N_{\alpha, \alpha+1}(u_t)$ for $\alpha \in (0, 1)$, while posing the exact concavity thresholds $a_2, b_2$ as Question~2 of \cite{WuYuGuo2025}.
+
+Very recently, two breakthroughs extended second-order concavity to arbitrary Euclidean dimension $n \ge 1$ and weighted manifolds. Sun \cite{Sun2026} proved that Tsallis entropy $S_\alpha(u_t)$ is concave along \eqref{eq:heat} for $\alpha \in [1, 3]$ in every $n \ge 1$ (and for $\alpha \in (0, 3]$ in $n = 1$), showing that the upper endpoint $\alpha = 3$ is sharp, while leaving the regime $\alpha \in (0, 1)$ in $n \ge 2$ open. Wu and Yu \cite{WuYu2026} proved that R\'enyi entropy $h_\alpha(u_t)$ is concave for $\alpha \in [1, 2]$ in every $n \ge 1$ (and on complete weighted Riemannian manifolds with $\Ric(L) \ge 0$), and that $N_{\alpha,\beta}(u_t)$ is concave for $\alpha \in [1, 2]$ and $0 < \beta \le 2(2-\alpha)$ under $\Ric_{m,n}(L) \ge 0$. Notice that $2(2-\alpha)$ vanishes at $\alpha = 2$, and neither the sharpness of $\alpha \in [1, 2]$ and $\beta \le 2(2-\alpha)$ nor the behavior for $\alpha \in (0, 1)$ or $\alpha \in (2, 3]$ in dimension $n \ge 2$ was known.
+
+\subsection{Admissible Regularity Class}
+
+To keep all statements completely rigorous and free of boundary artifacts, we work with the standard smooth admissible class matching \cite{Sun2026,WuYu2026}.
+
+\begin{definition}[Admissible heat-flow solutions]\label{def:admissible}
+Fix $\alpha > 0$ and a dimension $n \ge 1$ (or more generally a complete weighted Riemannian manifold $(M, g_M, \mathrm{d}\mu = e^{-\phi}\mathrm{d}\omega)$ with Witten Laplacian $L = \Delta - \nabla\phi \cdot \nabla$). A smooth positive normalized solution $u_t = u(\cdot, t)$ of $\partial_t u = L u$ on $M \times (0, T)$ is called \emph{$\alpha$-admissible} if for every compact subinterval $[a, b] \subset (0, T)$:
+\begin{enumerate}
+  \item $\sup_{t \in [a,b]} \int_M u_t^\alpha \dd\mu < \infty$ (and $\sup_{t \in [a,b]} \int_M u_t (\log u_t)^2 \dd\mu < \infty$ when $\alpha = 1$),
+  \item $\int_a^b \int_M u_t^{\alpha-2}\bigl(|L u_t|^2 + |\nabla L u_t|^2 + |\nabla u_t|^4/u_t^2\bigr)\dd\mu \dd t < \infty$, and
+  \item the dissipation integrals $\int_M u_t^{\alpha-2}|\nabla u_t|^2 \dd\mu$, $\int_M u_t^{\alpha-2}(L u_t)^2 \dd\mu$, and $\int_M u_t^{\alpha-3}|\nabla u_t|^2 L u_t \dd\mu$ are finite and continuous on $(0, T)$, and the integration-by-parts identities of Lemma~\ref{lem:ibp} hold with vanishing boundary terms at infinity.
+\end{enumerate}
+On $\R^n$, every smooth positive probability density $u_0 \in C^\infty(\R^n)$ with either sub-Gaussian decay or polynomial decay $u_0(x) \asymp (1+|x|)^{-2m}$ with $2m\alpha > n$ (and matching derivative bounds $|\nabla^k u_0(x)| \lesssim (1+|x|)^{-2m-k}$ for $k \le 3$) generates a globally $\alpha$-admissible heat-flow solution $u_t = P_t u_0$ on $(0, \infty)$; so does every compactly supported probability measure $u_0$ for $\alpha > 0$ at strictly positive times $t > 0$.
+\end{definition}
+
+\subsection{Statement of Main Theorems}
+
+Define the exact dimension-dependent lower critical threshold
+\begin{equation}\label{eq:aT}
+  \aT(n) := \frac{2(n - 1)^2}{2n^2 + 1} \qquad (n \ge 1),
+\end{equation}
+whose first few values are $\aT(1) = 0$, $\aT(2) = \frac{2}{9}$, $\aT(3) = \frac{8}{19}$, $\aT(4) = \frac{6}{11}$, $\aT(5) = \frac{32}{51}$, with $\aT(n) = 1 - \frac{2}{n} + \frac{1}{2n^2} + O(n^{-3}) \to 1^-$ as $n \to \infty$. Notice that $\aT(n) > 1 - \frac{2}{n}$ strictly for every $n \ge 2$.
+
+\begin{theorem}[Complete exact phase diagram of Tsallis entropy concavity]\label{thm:tsallis}
+Let $n \ge 1$ and $\alpha > 0$. The Tsallis entropy $S_\alpha(u_t)$ satisfies $S_\alpha''(u_t) \le 0$ for all $\alpha$-admissible heat-flow solutions $u_t$ on $\R^n$ if and only if
+\begin{equation*}
+  \alpha \in [\aT(n),\, 3] \quad (n \ge 2),
+  \qquad
+  \alpha \in (0,\, 3] \quad (n = 1).
+\end{equation*}
+In particular:
+\begin{enumerate}
+  \item For every $n \ge 2$ and every $0 < \alpha < \aT(n)$, there exists an explicit globally smooth positive Student-$t$ probability density $u_0(x) = c_{n,m}(1 + |x|^2)^{-m}$ (with $m > \frac{n}{2\alpha} > \frac{n}{2}$) whose heat-flow evolution $u_t = P_t u_0$ satisfies $S_\alpha''(u_t) > 0$ for all sufficiently small $t > 0$. Notably, in $n = 2$, every Gaussian has $S_\alpha''(u_t) \le 0$ for all $\alpha > 0$, yet Student-$t$ densities strictly break Tsallis concavity on $(0, 2/9)$.
+  \item For every $n \ge 1$ and every $\alpha > 3$, $C^\infty$-smoothed Barenblatt profiles yield $\alpha$-admissible heat-flow solutions with $S_\alpha''(u_t) > 0$.
+  \item Dimension-free corollary: $S_\alpha''(u_t) \le 0$ holds across all dimensions $n \ge 1$ simultaneously if and only if $\alpha \in [1, 3]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact lower R\'enyi threshold in all dimensions and complete zero-gap R\'enyi diagrams for $n \in \{1, 2, 3, 4\}$]\label{thm:renyi_low}
+Let $n \ge 1$ and $\alpha > 0$.
+\begin{enumerate}
+  \item \emph{Exact low-order classification (all $n \ge 1$):} For $\alpha \in (0, 1]$, R\'enyi entropy $h_\alpha(u_t)$ satisfies $h_\alpha''(u_t) \le 0$ for all $\alpha$-admissible heat-flow solutions on $\R^n$ if and only if $\alpha \ge \aT(n)$ (with $\alpha > 0$ when $n = 1$). For $n \ge 2$ and $0 < \alpha < \aT(n)$, strict failure $h_\alpha''(u_t) > 0$ is witnessed by a two-scale mixture of the Student-$t$ Tsallis witness with a far-away wide Gaussian at small escort weight $\lambda \to 0^+$.
+  \item \emph{Exact endpoint identity at $\alpha = 3$:} For every $n \in \{1, 2, 3, 4\}$ and every $3$-admissible solution $u_t$ on $\R^n$,
+  \begin{equation*}
+    h_3''(u_t) + \frac{2(4 - n)}{9n}\,\bigl(h_3'(u_t)\bigr)^2 \le 0.
+  \end{equation*}
+  \item \emph{Complete zero-gap R\'enyi concavity intervals in dimensions $1$ through $4$:} For $n \in \{1, 2, 3, 4\}$, $h_\alpha''(u_t) \le 0$ holds for all $\alpha$-admissible heat-flow solutions on $\R^n$ if and only if
+  \begin{equation*}
+    \alpha \in \begin{cases}
+      (0, 3], & n = 1, \\
+      [\tfrac{2}{9}, 3], & n = 2, \\
+      [\tfrac{8}{19}, 3], & n = 3, \\
+      [\tfrac{6}{11}, 3], & n = 4.
+    \end{cases}
+  \end{equation*}
+  In particular, the $n = 1$ case settles Question~2 of Wu, Yu, and Guo \cite{WuYuGuo2025} for $k = 2$: $a_2 = 0$ and $b_2 = 3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Unique Shannon rigidity for Costa's classical entropy power]\label{thm:shannon_rigidity}
+Fix any dimension $n \ge 1$. Costa's classical entropy-power concavity inequality
+\begin{equation*}
+  \frac{\mathrm{d}^2}{\mathrm{d}t^2} \exp\!\left(\frac{2}{n}\, h_\alpha(u_t)\right) \le 0
+\end{equation*}
+holds for all $\alpha$-admissible heat-flow solutions $u_t$ on $\R^n$ if and only if $\alpha = 1$. More precisely, let $u_t(x) = \prod_{j=1}^n v_t(x_j)$ be the $n$-fold i.i.d.\ product heat flow starting from the symmetric three-point law $\mu_a = \frac{1}{2a^2}\delta_{-a} + (1 - \frac{1}{a^2})\delta_0 + \frac{1}{2a^2}\delta_a$ ($a \ge 1$, unit variance, excess kurtosis $\kappa_4 = a^2 - 3$). Then as $t \to \infty$,
+\begin{equation}\label{eq:shannon_asymp}
+  \frac{\mathrm{d}^2}{\mathrm{d}t^2} \exp\!\left(\frac{2}{n}\, h_\alpha(u_t)\right)
+  = c_\alpha \left( -\frac{(a^2 - 3)(\alpha - 1)}{8\alpha\, t^3} + O(t^{-4}) \right),
+\end{equation}
+where $c_\alpha := 4\pi \alpha^{1/(\alpha-1)} > 0$. Setting $a = 1$ ($\kappa_4 = -2$) yields strict convexity on $[t_0, \infty)$ for every $\alpha > 1$, and setting $a = 2$ ($\kappa_4 = +1$) yields strict convexity on $[t_0, \infty)$ for every $\alpha \in (0, 1)$. At $\alpha = 2$ and $a = 1$, the exact closed-form identity
+\begin{equation*}
+  \frac{\mathrm{d}^2}{\mathrm{d}t^2} \exp\!\left(\frac{2}{n}\, h_2(u_t)\right)
+  = 8\pi \cdot \frac{q(2q - 1)}{t^3 (1 + q)^4}, \qquad q := e^{-1/(2t)},
+\end{equation*}
+is strictly positive for every $t > \frac{1}{2\log 2}$.
+\end{theorem}
+
+\begin{theorem}[Complete exact dimension-free classification of R\'enyi entropy and $\beta$-power concavity]\label{thm:dim_free}
+Consider concavity inequalities required to hold across all Euclidean dimensions $n \ge 1$ simultaneously.
+\begin{enumerate}
+  \item $h_\alpha''(u_t) \le 0$ holds for all $n \ge 1$ and all $\alpha$-admissible solutions on $\R^n$ if and only if $\alpha \in [1, 2]$.
+  \item For $\alpha > 0$ and $\beta \ge 0$, $\frac{\mathrm{d}^2}{\mathrm{d}t^2}\exp(\frac{\beta}{n} h_\alpha(u_t)) \le 0$ holds for all $n \ge 1$ and all $\alpha$-admissible solutions on $\R^n$ if and only if
+  \begin{equation*}
+    \alpha \in [1, 2] \qquad \text{and} \qquad \beta \le 2(2 - \alpha).
+  \end{equation*}
+\end{enumerate}
+Specifically, along the smoothed Barenblatt profiles $u(x) = c_{n,m}(1 - |x|^2)_+^m$ with $m = c n/\alpha$ ($c > 0$ fixed), the dimensionless concavity ratio satisfies
+\begin{equation}\label{eq:barenblatt_limit}
+  \lim_{n \to \infty} \left(-\frac{n\, h_\alpha''(u)}{(h_\alpha'(u))^2}\right)
+  = \frac{2(2c + 2 - \alpha)}{2c + 1}
+  \xrightarrow{\;c \to 0^+\;} 2(2 - \alpha).
+\end{equation}
+\end{theorem}
+
+\begin{theorem}[Sharp dimension-dependent exponents $\beta_*(\alpha, n)$ and non-asymptotic phase envelope for $n \ge 5$]\label{thm:dim_dep}
+Define the optimal dimension-dependent power-concavity exponent
+\begin{equation*}
+  \beta_*(\alpha, n) := \inf \left\{ -\frac{n\, h_\alpha''(u_t)}{(h_\alpha'(u_t))^2} \;:\; u_t \text{ is } \alpha\text{-admissible on } \R^n,\; t > 0 \right\},
+\end{equation*}
+and let $\aR(n) := \sup\{\alpha > 1 : \beta_*(\alpha, n) \ge 0\}$.
+\begin{enumerate}
+  \item \emph{Closed-form lower bound in $n = 1$:} For every $\alpha \in (0, 3]$,
+  \begin{equation}\label{eq:beta_n1}
+    \beta_*(\alpha, 1) \ge \bSOS(\alpha, 1) := \frac{4}{3} - \frac{2\alpha}{9} + \frac{4}{9}\sqrt{2\alpha(3 - \alpha)}.
+  \end{equation}
+  This equals $2$ at $\alpha = 1$ (recovering Costa's theorem), $\frac{16}{9}$ at $\alpha = 2$, $\frac{2}{3}$ at $\alpha = 3$, approaches $\frac{4}{3}$ as $\alpha \to 0^+$, equals $1$ at $\alpha = \frac{3}{2} + \sqrt{2}$, and strictly improves the bounds of Wu, Yu, and Guo \cite{WuYuGuo2025} at every point of $(0, 3] \setminus \{1\}$.
+  \item \emph{Closed-form standard Bochner bound in all $n \ge 1$:} For every $n \ge 1$ and every $\alpha \in [1, \frac{3 + \sqrt{1 + 8/n}}{2}]$,
+  \begin{equation}\label{eq:beta_bochner}
+    \begin{aligned}
+      \beta_*(\alpha, n) \ge \beta_{\mathrm{Bochner}}(\alpha, n)
+      &:= \frac{2\bigl((2 - \alpha)n + 4\bigr) + 2\sqrt{16 + 8n(2 - \alpha)(\alpha - 1)}}{n + 8} \\
+      &> 2(2 - \alpha) \qquad (\alpha > 1),
+    \end{aligned}
+  \end{equation}
+  giving $\beta_*(2, n) \ge \frac{16}{n+8} > 0$ for every $n \ge 1$.
+  \item \emph{Non-asymptotic two-sided phase envelope for $n \ge 5$:} For every $n \ge 4$ and every $\alpha \in (2, 2 + \frac{4}{\sqrt{n}+3}]$, we have $\beta_*(\alpha, n) > 0$. Conversely, for every $n \ge 27$ and every $\alpha \ge 2 + \frac{3}{n^{1/3}} + \frac{3}{n^{2/3}}$, smoothed Barenblatt profiles yield $\beta_*(\alpha, n) < 0$. Consequently, for all $n \ge 5$,
+  \begin{equation}\label{eq:envelope}
+    2 + \frac{4}{\sqrt{n} + 3} \;\le\; \aR(n) \;\le\; \min\!\left(3,\; 2 + \frac{3}{n^{1/3}} + \frac{3}{n^{2/3}}\right),
+  \end{equation}
+  with strict failure $\aR(n) < 3$ already for all $n \ge 32$. Specifically, at $\alpha = 3$, the Barenblatt profile $u_{\mathrm{Bar}}(x) = \tilde{c}_{n,m}(1 - |x|^2)_+^m$ has $\beff > 0$ for all $m > 1$ whenever $1 \le n \le 31$, whereas at $n = 32$ and integer $m = 4$ (so $u_{\mathrm{Bar}} \in C^3(\R^{32})$ directly), $\beff = -\frac{1}{280} < 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Weighted Riemannian manifold extension]\label{thm:manifold}
+Let $(M, g_M)$ be an $n$-dimensional complete Riemannian manifold equipped with a weighted measure $\mathrm{d}\mu = e^{-\phi}\mathrm{d}\omega$ ($\phi \in C^2(M)$) and Witten Laplacian $L = \Delta - \nabla\phi \cdot \nabla$. Assume that the $m$-dimensional Bakry-Emery Ricci tensor satisfies
+\begin{equation*}
+  \Ric_{m,n}(L) := \Ric + \Hess\phi - \frac{\nabla\phi \otimes \nabla\phi}{m - n} \ge 0
+\end{equation*}
+for a real effective dimension $m \ge n$ with $m > 1$ (with $\phi$ constant if $m = n$). Then for every $\alpha$-admissible solution $u_t$ of $\partial_t u = L u$ on $(M, \mu)$:
+\begin{enumerate}
+  \item Tsallis entropy $S_\alpha(u_t)$ is concave whenever $\alpha \in [\aT(m), 3]$.
+  \item R\'enyi entropy $h_\alpha(u_t)$ is concave whenever $\alpha \in [\aT(m), 3]$ if $1 < m \le 4$, and whenever $\alpha \in [\aT(m), 2 + \frac{4}{\sqrt{m}+3}]$ if $m \ge 4$.
+  \item The $\beta$-R\'enyi entropy power $\exp(\frac{\beta}{m} h_\alpha(u_t))$ is concave whenever $\beta \le \beta_{\mathrm{Bochner}}(\alpha, m)$ on $[1, \frac{3+\sqrt{1+8/m}}{2}]$, and at $\alpha = 3$ with $\beta = \frac{2(4-m)}{9}$ for $1 < m \le 4$.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:summary} summarizes the complete phase structure across dimensions and compares our results with prior literature.
+
+\begin{table}[t]
+\centering
+\caption{Complete exact phase diagram of Tsallis entropy, R\'enyi entropy, and $\beta$-R\'enyi entropy power concavity along $\partial_t u = \Delta u$ on $\R^n$.}
+\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Functional & Dimension $n$ & Exact Concavity Regime & Status / Reference \\
+\midrule
+$S_\alpha(u_t)$ (Tsallis) & $n = 1$ & $\alpha \in (0, 3]$ & Exact (\cite{Hung2022,Sun2026}; Thm.~\ref{thm:tsallis}) \\
+$S_\alpha(u_t)$ (Tsallis) & $n \ge 2$ & $\alpha \in [\frac{2(n-1)^2}{2n^2+1}, 3]$ & \textbf{Exact, zero gap} (Thm.~\ref{thm:tsallis}) \\
+$S_\alpha(u_t)$ (Tsallis) & All $n \ge 1$ & $\alpha \in [1, 3]$ & \textbf{Exact, zero gap} (Thm.~\ref{thm:tsallis}) \\
+\midrule
+$h_\alpha(u_t)$ (R\'enyi) & $n = 1$ & $\alpha \in (0, 3]$ & \textbf{Exact, zero gap} (Thm.~\ref{thm:renyi_low}) \\
+$h_\alpha(u_t)$ (R\'enyi) & $n = 2, 3, 4$ & $[\frac{2}{9}, 3]$, $[\frac{8}{19}, 3]$, $[\frac{6}{11}, 3]$ & \textbf{Exact, zero gap} (Thm.~\ref{thm:renyi_low}) \\
+$h_\alpha(u_t)$ (R\'enyi) & $n \ge 5$ & $[\aT(n), \aR(n)]$, \eqref{eq:envelope} & \textbf{Exact low, sharp envelope} (Thms.~\ref{thm:renyi_low}, \ref{thm:dim_dep}) \\
+$h_\alpha(u_t)$ (R\'enyi) & All $n \ge 1$ & $\alpha \in [1, 2]$ & \textbf{Exact, zero gap} (Thm.~\ref{thm:dim_free}) \\
+\midrule
+$N_{\alpha, 2}(u_t)$ (Costa) & Any fixed $n \ge 1$ & $\alpha = 1$ only & \textbf{Unique Shannon rigidity} (Thm.~\ref{thm:shannon_rigidity}) \\
+$N_{\alpha, \beta}(u_t)$ & All $n \ge 1$ & $\alpha \in [1, 2]$, $\beta \le 2(2-\alpha)$ & \textbf{Exact, zero gap} (Thm.~\ref{thm:dim_free}) \\
+$N_{\alpha, \beta}(u_t)$ & $n = 1$ & $\beta \le \frac{4}{3} - \frac{2\alpha}{9} + \frac{4}{9}\sqrt{2\alpha(3-\alpha)}$ & \textbf{Strict improvement} on $(0,3]\setminus\{1\}$ (Thm.~\ref{thm:dim_dep}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Escort-Measure Calculus and the Bochner-Tangential Framework}
+
+Throughout this section, let $(M, g_M, \mathrm{d}\mu = e^{-\phi}\mathrm{d}\omega)$ be a complete $n$-dimensional weighted Riemannian manifold with Witten Laplacian $L = \Delta - \nabla\phi \cdot \nabla$ and $\Ric_{m,n}(L) \ge 0$ for $m \ge n$ (taking $M = \R^n$, $\phi \equiv 0$, $m = n$ in the Euclidean setting). For any positive $\alpha$-admissible solution $u = u_t$ of $\partial_t u = L u$, set
+\begin{equation*}
+  g := \log u, \qquad X := L g, \qquad Y := |\nabla g|^2, \qquad \mathrm{d}\mu_\alpha := \frac{u^\alpha \dd\mu}{I_\alpha}, \qquad I_\alpha := \int_M u^\alpha \dd\mu,
+\end{equation*}
+and let $\E_\alpha[\cdot]$ denote expectation with respect to the escort probability measure $\mu_\alpha$. Since $\nabla u = u \nabla g$ and $L u = u(X + Y)$, differentiating $I_\alpha(t)$ twice under Definition~\ref{def:admissible} gives the unified formulas valid for every $\alpha > 0$:
+\begin{align}
+  S_\alpha'(t) &= \alpha I_\alpha\, \E_\alpha[Y], &
+  S_\alpha''(t) &= -\alpha I_\alpha\, T_\alpha(u), \label{eq:tsallis_derivs} \\
+  h_\alpha'(t) &= \alpha\, \E_\alpha[Y], &
+  h_\alpha''(t) &= -\alpha\, B_\alpha(u), \label{eq:renyi_derivs}
+\end{align}
+where
+\begin{align}
+  T_\alpha(u) &:= 2\,\E_\alpha\bigl[(X + Y)^2\bigr] + (\alpha - 2)\,\E_\alpha\bigl[Y(X + Y)\bigr]
+                = \E_\alpha\bigl[2 X^2 + (\alpha + 2) X Y + \alpha Y^2\bigr], \label{eq:T_def} \\
+  B_\alpha(u) &:= T_\alpha(u) - \alpha(\alpha - 1)\bigl(\E_\alpha[Y]\bigr)^2. \label{eq:B_def}
+\end{align}
+Let us double-check the sign of \eqref{eq:tsallis_derivs} and \eqref{eq:renyi_derivs} across $\alpha \in (0, 1)$ as well as $\alpha > 1$: integrating by parts yields $I_\alpha' = -\alpha(\alpha - 1) \int u^{\alpha-2}|\nabla u|^2 \dd\mu$ and
+\begin{align*}
+  \frac{\mathrm{d}}{\mathrm{d}t}\int_M u^{\alpha-2}|\nabla u|^2 \dd\mu
+  &= (\alpha - 2)\int_M u^{\alpha-3}|\nabla u|^2 L u \dd\mu \\
+  &\quad - 2\int_M \bigl((\alpha - 2)u^{\alpha-3}|\nabla u|^2 + u^{\alpha-2}L u\bigr)L u \dd\mu
+   = -I_\alpha T_\alpha(u).
+\end{align*}
+Dividing $I_\alpha'$ by $1 - \alpha$ cancels the sign change at $\alpha = 1$, so $S_\alpha' = \alpha \int u^{\alpha-2}|\nabla u|^2 \dd\mu$ and $S_\alpha'' = -\alpha I_\alpha T_\alpha(u)$ hold for \emph{all} $\alpha > 0$. Likewise, $h_\alpha' = I_\alpha'/((1-\alpha)I_\alpha) = \alpha \E_\alpha[Y]$ and
+\begin{equation*}
+  h_\alpha'' = \frac{S_\alpha''}{I_\alpha} - \frac{I_\alpha'}{I_\alpha^2} S_\alpha'
+  = -\alpha T_\alpha(u) + \alpha^2(\alpha - 1)\bigl(\E_\alpha[Y]\bigr)^2
+  = -\alpha B_\alpha(u).
+\end{equation*}
+Furthermore, $\frac{\mathrm{d}^2}{\mathrm{d}t^2} \exp(\frac{\beta}{m} h_\alpha(u_t)) = \frac{\beta}{m} \exp(\frac{\beta}{m} h_\alpha(u_t)) \bigl(h_\alpha'' + \frac{\beta}{m}(h_\alpha')^2\bigr) \le 0$ holds if and only if
+\begin{equation}\label{eq:beta_cond}
+  T_\alpha(u) \ge \alpha\left(\alpha - 1 + \frac{\beta}{m}\right)\bigl(\E_\alpha[Y]\bigr)^2,
+  \qquad \text{equivalently} \qquad
+  \beff(u) := \frac{m\, B_\alpha(u)}{\alpha (\E_\alpha[Y])^2} \ge \beta.
+\end{equation}
+
+\subsection{Longitudinal-Tangential Hessian Splitting without Singularities}
+
+To capture the exact finite-dimensional geometry lost by the standard trace inequality $|\Hess g|^2 \ge (\Delta g)^2/n$, we introduce the longitudinal second derivative $s : M \to \R$ defined everywhere by
+\begin{equation}\label{eq:s_def}
+  s(x) := \begin{cases}
+    \dfrac{\langle \Hess g(x)\,\nabla g(x),\, \nabla g(x)\rangle}{|\nabla g(x)|^2}, & \text{if } \nabla g(x) \neq 0, \\[8pt]
+    \dfrac{1}{n}\,\Delta g(x), & \text{if } \nabla g(x) = 0.
+  \end{cases}
+\end{equation}
+Then $s$ is Borel measurable, $|s(x)| \le |\Hess g(x)|_{\mathrm{HS}}$ everywhere, and the identity $s(x)\,Y(x) = \langle \Hess g(x)\,\nabla g(x), \nabla g(x)\rangle$ holds pointwise everywhere on $M$ (both sides vanish on $\{\nabla g = 0\}$).
+
+\begin{lemma}[Pointwise tangential-drift Hessian bound]\label{lem:hess_split}
+Let $(M, g_M, e^{-\phi}\mathrm{d}\omega)$ be an $n$-dimensional weighted Riemannian manifold with $\Ric_{m,n}(L) \ge 0$ for a real number $m \ge n$ with $m > 1$. Then at every point $x \in M$,
+\begin{equation}\label{eq:hess_split}
+  |\Hess g|^2 + \langle \Ric(L)\nabla g, \nabla g\rangle \;\ge\; s^2 + \frac{(L g - s)^2}{m - 1}.
+\end{equation}
+In the Euclidean case ($M = \R^n$, $\phi \equiv 0$, $m = n \ge 2$), equality holds at every point where $\nabla g \neq 0$ for every radially symmetric function $g(x) = \tilde{g}(|x|)$.
+\end{lemma}
+
+\begin{proof}
+We treat the cases $n = 1$ and $n \ge 2$ separately. If $n = 1$ (so necessarily $m > 1$), then $\Delta g = s$ everywhere, $|\Hess g|^2 = s^2$, and $\Ric_{m,1}(L) \ge 0$ yields $\langle \Ric(L)\nabla g, \nabla g\rangle \ge \frac{(\nabla\phi \cdot \nabla g)^2}{m-1} = \frac{(L g - s)^2}{m-1}$, giving \eqref{eq:hess_split} directly.
+
+Now assume $n \ge 2$. At any point with $\nabla g(x) \neq 0$, choose an orthonormal frame $\{e_1, \dots, e_n\}$ of $T_x M$ with $e_1 = \nabla g(x)/|\nabla g(x)|$. Then $(\Hess g)_{11} = s$, $\sum_{i=2}^n (\Hess g)_{ii} = \Delta g - s$, and by Cauchy-Schwarz on the $(n-1)$ tangential diagonal entries,
+\begin{equation}\label{eq:euclid_split}
+  |\Hess g|^2 \ge (\Hess g)_{11}^2 + \sum_{i=2}^n (\Hess g)_{ii}^2 \ge s^2 + \frac{(\Delta g - s)^2}{n - 1}.
+\end{equation}
+At any point with $\nabla g(x) = 0$, our definition $s = \Delta g/n$ gives $s^2 + \frac{(\Delta g - s)^2}{n-1} = \frac{(\Delta g)^2}{n} \le |\Hess g|^2$, so \eqref{eq:euclid_split} holds everywhere on $M$. Notice also that for a radial function on $\R^n$, $\Hess g$ is diagonal in any frame containing $e_1 = x/|x|$ with equal tangential eigenvalues $\tilde{g}'(r)/r$, yielding equality in \eqref{eq:euclid_split}.
+
+If $m = n$, then $\phi$ is constant, $L g = \Delta g$, $\Ric(L) = \Ric \ge 0$, and \eqref{eq:euclid_split} immediately gives \eqref{eq:hess_split}. If $m > n$, then $\Ric_{m,n}(L) \ge 0$ gives $\langle \Ric(L)\nabla g, \nabla g\rangle \ge \frac{(-\nabla\phi \cdot \nabla g)^2}{m-n}$. Applying the elementary inequality $\frac{a^2}{p} + \frac{b^2}{q} \ge \frac{(a+b)^2}{p+q}$ (whose cleared-denominator form $(p+q)(qa^2+pb^2) - pq(a+b)^2 = (qa-pb)^2 \ge 0$ is verified in Lean as \texttt{tangential\_drift\_cs\_ineq}) with $p = n - 1 > 0$, $q = m - n > 0$, $a = \Delta g - s$, and $b = -\nabla\phi \cdot \nabla g$ yields
+\begin{align*}
+  |\Hess g|^2 + \langle \Ric(L)\nabla g, \nabla g\rangle
+  &\ge s^2 + \frac{(\Delta g - s)^2}{n - 1} + \frac{(-\nabla\phi \cdot \nabla g)^2}{m - n} \\
+  &\ge s^2 + \frac{(\Delta g - \nabla\phi \cdot \nabla g - s)^2}{m - 1}
+   = s^2 + \frac{(L g - s)^2}{m - 1}. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{lemma}[Escort integration-by-parts identities]\label{lem:ibp}
+For any $\alpha$-admissible solution $u = e^g$ of $\partial_t u = L u$ on $(M, \mu)$ with $\Ric_{m,n}(L) \ge 0$, the random variables $(s, X, Y) = (s, L g, |\nabla g|^2)$ satisfy the three exact constraints under $\mu_\alpha$:
+\begin{align}
+  \textnormal{(C1)} &\qquad \E_\alpha[X + \alpha Y] = 0, \label{eq:C1} \\
+  \textnormal{(C2)} &\qquad \E_\alpha\!\left[s Y + \tfrac{1}{2} X Y + \tfrac{\alpha}{2} Y^2\right] = 0, \label{eq:C2} \\
+  \textnormal{(C3)} &\qquad \E_\alpha\!\left[X^2 + \tfrac{3\alpha}{2} X Y + \tfrac{\alpha^2}{2} Y^2 - s^2 - \frac{(X - s)^2}{m - 1}\right] \ge 0 \qquad (m > 1). \label{eq:C3}
+\end{align}
+When $n = m = 1$ (Euclidean line $\R$), $s = X$ identically and \textnormal{(C2)} reduces to $\E_\alpha[X Y + \frac{\alpha}{3} Y^2] = 0$.
+\end{lemma}
+
+\begin{proof}
+For any smooth vector field $V$ with vanishing boundary flux under $e^{\alpha g}\mathrm{d}\mu$, integration by parts gives $\int_M e^{\alpha g}(\divg V - \nabla\phi \cdot V)\dd\mu = -\alpha \int_M e^{\alpha g}\langle \nabla g, V\rangle\dd\mu$. Taking $V = \nabla g$ yields $\E_\alpha[L g] = -\alpha \E_\alpha[|\nabla g|^2]$, which is \eqref{eq:C1}. Taking $V = |\nabla g|^2 \nabla g$ and using $\divg(Y \nabla g) - \nabla\phi \cdot (Y \nabla g) = Y L g + \langle \nabla Y, \nabla g\rangle = X Y + 2 s Y$ yields $\E_\alpha[X Y + 2 s Y] = -\alpha \E_\alpha[Y^2]$, which is \eqref{eq:C2}.
+
+For \eqref{eq:C3}, the weighted Bochner-Weitzenb\"ock formula states
+\begin{equation*}
+  \tfrac{1}{2} L(|\nabla g|^2) = |\Hess g|^2 + \langle \nabla g, \nabla L g\rangle + \langle \Ric(L)\nabla g, \nabla g\rangle.
+\end{equation*}
+Integrating $\int_M e^{\alpha g} (L g)^2 \dd\mu$ by parts gives
+\begin{align*}
+  \int_M e^{\alpha g} (L g)^2 \dd\mu
+  &= -\int_M \langle \nabla(e^{\alpha g} L g), \nabla g\rangle \dd\mu
+   = -\alpha \int_M e^{\alpha g} X Y \dd\mu - \int_M e^{\alpha g} \langle \nabla L g, \nabla g\rangle \dd\mu \\
+  &= -\alpha \int_M e^{\alpha g} X Y \dd\mu + \int_M e^{\alpha g}\bigl(|\Hess g|^2 + \langle \Ric(L)\nabla g, \nabla g\rangle - \tfrac{1}{2} L Y\bigr)\dd\mu.
+\end{align*}
+By self-adjointness of $L$ with respect to $\mathrm{d}\mu$ and the chain rule $L(e^{\alpha g}) = e^{\alpha g}(\alpha L g + \alpha^2 |\nabla g|^2)$, we have
+\begin{equation*}
+  -\tfrac{1}{2}\int_M e^{\alpha g} L Y \dd\mu = -\tfrac{1}{2}\int_M e^{\alpha g}(\alpha X + \alpha^2 Y) Y \dd\mu.
+\end{equation*}
+Combining terms yields the exact identity
+\begin{equation}\label{eq:bochner_exact}
+  \E_\alpha\!\left[X^2 + \tfrac{3\alpha}{2} X Y + \tfrac{\alpha^2}{2} Y^2\right]
+  = \E_\alpha\!\left[|\Hess g|^2 + \langle \Ric(L)\nabla g, \nabla g\rangle\right].
+\end{equation}
+Applying Lemma~\ref{lem:hess_split} pointwise gives \eqref{eq:C3}.
+\end{proof}
+
+\subsection{The Master \texorpdfstring{$3 \times 3$}{3x3} Bochner-Tangential SOS Reduction}
+
+For $m > 1$, $\alpha > 0$, $\mu_1 \in \R$, and $\mu_2 \ge 0$, define the symmetric $3 \times 3$ matrix $M(\alpha, m, \mu_1, \mu_2)$ in the basis $v = (s, X, Y)^T$ by
+\begin{equation}\label{eq:M_def}
+  M(\alpha, m, \mu_1, \mu_2) := M_T(\alpha) - \mu_1 M_{\mathrm{C2}}(\alpha) - \mu_2 M_{\mathrm{C3}}(\alpha, m),
+\end{equation}
+where
+\begin{equation*}
+  M_T := \begin{pmatrix} 0 & 0 & 0 \\ 0 & 2 & \frac{\alpha+2}{2} \\ 0 & \frac{\alpha+2}{2} & \alpha \end{pmatrix},
+  \quad
+  M_{\mathrm{C2}} := \begin{pmatrix} 0 & 0 & \frac{1}{2} \\ 0 & 0 & \frac{1}{4} \\ \frac{1}{2} & \frac{1}{4} & \frac{\alpha}{2} \end{pmatrix},
+  \quad
+  M_{\mathrm{C3}} := \begin{pmatrix} -\frac{m}{m-1} & \frac{1}{m-1} & 0 \\ \frac{1}{m-1} & \frac{m-2}{m-1} & \frac{3\alpha}{4} \\ 0 & \frac{3\alpha}{4} & \frac{\alpha^2}{2} \end{pmatrix}.
+\end{equation*}
+
+\begin{lemma}[Master $3 \times 3$ SOS reduction]\label{lem:master_sos}
+Suppose $m > 1$, $\alpha > 0$, $\mu_1 \in \R$, and $\mu_2 \ge 0$ are such that $M = M(\alpha, m, \mu_1, \mu_2) \succeq 0$ is positive semidefinite. Then for every $\alpha$-admissible solution $u$ on $(M, \mu)$ with $\Ric_{m,n}(L) \ge 0$:
+\begin{enumerate}
+  \item $T_\alpha(u) \ge \E_\alpha[v^T M v] \ge 0$, so Tsallis entropy satisfies $S_\alpha''(u_t) \le 0$.
+  \item If moreover $M_{00} > 0$, set $u_\alpha := (-\alpha, 1)^T$, $m_0 := (M_{01}, M_{02})^T$, and $M_{12} := \begin{pmatrix} M_{11} & M_{12} \\ M_{21} & M_{22} \end{pmatrix}$. Then
+  \begin{equation}\label{eq:beta_from_M}
+    \beff(u) = \frac{m\, B_\alpha(u)}{\alpha (\E_\alpha[Y])^2}
+    \;\ge\; \beta(M)
+    := \frac{m}{\alpha}\left( u_\alpha^T M_{12} u_\alpha - \frac{(m_0^T u_\alpha)^2}{M_{00}} - \alpha(\alpha - 1) \right).
+  \end{equation}
+  In particular, whenever $\beta(M) \ge 0$, R\'enyi entropy satisfies $h_\alpha''(u_t) \le 0$ and $\exp(\frac{\beta(M)}{m} h_\alpha(u_t))$ is concave.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:T_def}, \eqref{eq:C2}, and \eqref{eq:C3} with $\mu_2 \ge 0$,
+\begin{equation*}
+  T_\alpha(u) = \E_\alpha[v^T M_T v]
+  = \E_\alpha[v^T M v] + \mu_1 \underbrace{\E_\alpha[v^T M_{\mathrm{C2}} v]}_{=\,0}
+    + \mu_2 \underbrace{\E_\alpha[v^T M_{\mathrm{C3}} v]}_{\ge\,0}
+  \ge \E_\alpha[v^T M v].
+\end{equation*}
+Since $M \succeq 0$, the quadratic form $v \mapsto v^T M v$ is convex and nonnegative, giving (1) immediately. By Jensen's inequality and \eqref{eq:C1} ($\E_\alpha[X] = -\alpha \E_\alpha[Y]$), writing $\bar{s} := \E_\alpha[s]$ and $\bar{y} := \E_\alpha[Y] > 0$, we obtain
+\begin{equation*}
+  \E_\alpha[v^T M v] \ge (\bar{s}, -\alpha \bar{y}, \bar{y})\, M\, (\bar{s}, -\alpha \bar{y}, \bar{y})^T
+  \ge \min_{\sigma \in \R} (\sigma, -\alpha \bar{y}, \bar{y})\, M\, (\sigma, -\alpha \bar{y}, \bar{y})^T.
+\end{equation*}
+Since $M_{00} > 0$, completing the square in $\sigma$ achieves the minimum at $\sigma_* = -(m_0^T u_\alpha)\bar{y}/M_{00}$ with value $\bar{y}^2 (u_\alpha^T M_{12} u_\alpha - (m_0^T u_\alpha)^2 / M_{00})$. Subtracting $\alpha(\alpha - 1)\bar{y}^2$ and dividing by $\alpha \bar{y}^2 / m$ yields \eqref{eq:beta_from_M}.
+\end{proof}
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:tsallis}}{1.2}: Exact Phase Diagram of Tsallis Concavity}
+
+\subsection{Sufficiency on \texorpdfstring{$[\aT(n), 3]$}{[alphaT-(n), 3]}}
+
+The case $n = 1$ follows from Proposition~\ref{prop:dim1_sos} below (or \cite{Hung2022,Sun2026}), which proves $T_\alpha(u) \ge 0$ for all $\alpha \in (0, 3]$. Now let $m > 1$ (including every integer $n \ge 2$). We cover $[\aT(m), 3] = [\aT(m), 2] \cup [1, 3]$ with two explicit closed-form choices of $(\mu_1, \mu_2)$ in Lemma~\ref{lem:master_sos}.
+
+\paragraph{Regime 1: $\alpha \in [\aT(m), 2]$.}
+Choose the boundary multipliers
+\begin{equation*}
+  \mu_2 := \frac{2m}{m - 1} > 0,
+  \qquad
+  \mu_1 := -\frac{2m\bigl((2m + 1)\alpha - 2m + 2\bigr)}{(m - 1)(m + 2)}.
+\end{equation*}
+Direct substitution into \eqref{eq:M_def} yields the exact rank-2 sum-of-squares decomposition
+\begin{equation}\label{eq:tsallis_sos_low}
+  \begin{aligned}
+    v^T M v
+    &= \frac{2}{(m - 1)^2}\left( m s - X + \frac{(m - 1)\bigl((2m+1)\alpha - 2m + 2\bigr)}{2(m + 2)}\,Y \right)^2 \\
+    &\quad + \frac{(2 - \alpha)\bigl((2m^2 + 1)\alpha - 2(m - 1)^2\bigr)}{2(m + 2)^2}\,Y^2.
+  \end{aligned}
+\end{equation}
+The cleared-denominator integer form is verified in Lean (\texttt{tsallis\_rank2\_sos\_identity} and \texttt{tsallis\_rank2\_sos\_nonneg}). Both terms on the right-hand side of \eqref{eq:tsallis_sos_low} are manifestly nonnegative whenever $\aT(m) = \frac{2(m-1)^2}{2m^2+1} \le \alpha \le 2$, so $M \succeq 0$ and Lemma~\ref{lem:master_sos} yields $S_\alpha''(u_t) \le 0$.
+
+\paragraph{Regime 2: $\alpha \in [1, 3]$.}
+Choose the unified multipliers
+\begin{equation}\label{eq:M_unif_params}
+  \mu_2 := \frac{2}{\alpha} > 0,
+  \qquad
+  \mu_1 := \mu_{1,\mathrm{mid}}(\alpha, m) := -\frac{2\bigl((3\alpha - 3)m + 6 - 2\alpha\bigr)}{(4\alpha - 3)m + 4(3 - \alpha)}.
+\end{equation}
+For every $m > 1$ and $\alpha \in [1, 3]$, the denominator of $\mu_1$ satisfies $(4\alpha - 3)m + 4(3 - \alpha) \ge m > 0$, and the three leading principal minors of $M_{\mathrm{unif}} := M(\alpha, m, \mu_{1,\mathrm{mid}}, 2/\alpha)$ factor explicitly as
+\begin{align}
+  M_{00} &= \frac{2m}{\alpha(m - 1)} > 0, \label{eq:unif_m00} \\
+  \det_2(M_{\mathrm{unif}}) &= \frac{4\bigl((\alpha - 1)m + 1\bigr)}{\alpha^2(m - 1)} > 0, \label{eq:unif_det2} \\
+  \det(M_{\mathrm{unif}}) &= \frac{2(3 - \alpha)\bigl((\alpha - 1)m + 1\bigr)\bigl((\alpha - 1)(m - 1) + 2\bigr)}{\alpha(m - 1)\bigl((4\alpha - 3)m + 4(3 - \alpha)\bigr)} \ge 0. \label{eq:unif_det3}
+\end{align}
+By Sylvester's criterion (with continuity at the boundary $\alpha = 3$ where $\det = 0$ and $\det_2 > 0$, so $M_{\mathrm{unif}}$ has two positive eigenvalues and one zero eigenvalue), $M_{\mathrm{unif}} \succeq 0$ for all $m > 1$ and $\alpha \in [1, 3]$. Thus Lemma~\ref{lem:master_sos} proves $S_\alpha''(u_t) \le 0$ on $[1, 3]$. Together, Regimes~1 and~2 establish sufficiency across the entire interval $[\aT(m), 3]$.
+
+\subsection{Necessity for \texorpdfstring{$0 < \alpha < \aT(n)$}{0 < alpha < alphaT-(n)} via Student-\texorpdfstring{$t$}{t} Densities}
+
+Fix $n \ge 2$, $\alpha \in (0, 1)$, and $m > \frac{n}{2\alpha}$. Since $\alpha < 1$, we automatically have $2m > \frac{n}{\alpha} > n$, so the radial Student-$t$ probability density
+\begin{equation}\label{eq:student_t}
+  u_0(x) := c_{n,m}(1 + |x|^2)^{-m}, \qquad c_{n,m} := \frac{\Gamma(m)}{\pi^{n/2}\Gamma(m - n/2)},
+\end{equation}
+belongs to $C^\infty(\R^n) \cap L^1(\R^n) \cap L^\alpha(\R^n)$ with $|\nabla^k u_0(x)| \lesssim (1 + |x|)^{-2m-k}$ for all $k \ge 0$.
+
+\begin{lemma}[Exact Student-$t$ dissipation formulas]\label{lem:student_t_exact}
+For $u_0(x) = c_{n,m}(1+|x|^2)^{-m}$ on $\R^n$ with $n \ge 1$, $\alpha > 0$, and $2m\alpha > n$,
+\begin{equation}\label{eq:student_t_T}
+  \frac{n\, T_\alpha(u_0)}{\alpha (\E_\alpha[Y])^2}
+  = \frac{(\alpha m + 1)(2\alpha m - n + 2)\, P_{\mathrm{stu}}(\alpha, n, m)}{m(\alpha m + 2)(\alpha m + 3)(2\alpha m - n)},
+\end{equation}
+where
+\begin{equation}\label{eq:P_stu}
+  P_{\mathrm{stu}}(\alpha, n, m)
+  := \alpha\bigl((\alpha - 1)n + 2\bigr) m^2 + \bigl(4\alpha n + 2\alpha - 4n + 4\bigr) m + (2n + 4).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $r = |x|$, $g(r) = -m \log(1 + r^2) + \log c_{n,m}$, and substitute $w := \frac{r^2}{1 + r^2} \in (0, 1)$. Then $1/(1+r^2) = 1 - w$, $r^{n-1}(1+r^2)^{-m\alpha}\dd r = \frac{1}{2} w^{n/2 - 1}(1-w)^{q-1}\dd w$ with $q := m\alpha - \frac{n}{2} > 0$, so $w \sim \mathrm{Beta}(\frac{n}{2}, q)$ under $\mu_\alpha$. Direct radial differentiation gives
+\begin{equation*}
+  Y = 4m^2 w(1-w), \qquad X + Y = -2m n(1-w) + 4m(m+1) w(1-w).
+\end{equation*}
+Using the Beta moments $\E[w^j(1-w)^k] = \frac{(n/2)_j (q)_k}{(m\alpha)_{j+k}}$ for $(j, k) \in \{(1,1), (0,2), (1,2), (2,2)\}$, we obtain
+\begin{align*}
+  \E_\alpha[Y] &= \frac{2mn\, q}{m\alpha(m\alpha + 1)} = \frac{n(2m\alpha - n)}{\alpha(m\alpha + 1)}, \\
+  T_\alpha(u_0) &= 2\,\E_\alpha[(X+Y)^2] + (\alpha - 2)\,\E_\alpha[Y(X+Y)].
+\end{align*}
+Substituting the four Beta moments and simplifying the resulting rational function in $(\alpha, n, m)$ (checked both symbolically and against 50-digit quadrature in \texttt{verify/hp\_check.py}) yields \eqref{eq:student_t_T}.
+\end{proof}
+
+\begin{proof}[Proof of necessity for $0 < \alpha < \aT(n)$ in Theorem~\ref{thm:tsallis}]
+Let $n \ge 2$ and $0 < \alpha < \aT(n) = \frac{2(n-1)^2}{2n^2+1}$. Every factor in \eqref{eq:student_t_T} outside $P_{\mathrm{stu}}(\alpha, n, m)$ is strictly positive whenever $2\alpha m > n$. We show there exists $m > \frac{n}{2\alpha}$ with $P_{\mathrm{stu}}(\alpha, n, m) < 0$ in all three subcases:
+\begin{itemize}
+  \item \emph{Case 1: $\alpha < 1 - \frac{2}{n}$ (occurring for $n \ge 3$).} Then the leading $m^2$ coefficient $\alpha((\alpha - 1)n + 2)$ of $P_{\mathrm{stu}}$ is strictly negative, so $P_{\mathrm{stu}}(\alpha, n, m) \to -\infty$ as $m \to \infty$.
+  \item \emph{Case 2: $\alpha = 1 - \frac{2}{n}$ (occurring for $n \ge 3$).} The $m^2$ coefficient vanishes, while the linear coefficient equals $4(n - 2) + 2(1 - 2/n) - 4n + 4 = -2 - \frac{4}{n} < 0$, so again $P_{\mathrm{stu}}(\alpha, n, m) \to -\infty$ as $m \to \infty$.
+  \item \emph{Case 3: $\max(0, 1 - \frac{2}{n}) < \alpha < \aT(n)$.} Here the leading coefficient $a_2(\alpha) := \alpha((\alpha-1)n + 2) > 0$. The discriminant of $P_{\mathrm{stu}}$ with respect to $m$ factors exactly as
+  \begin{equation*}
+    \operatorname{disc}_m(P_{\mathrm{stu}}) = 4(2 - \alpha)\bigl(2(n - 1)^2 - (2n^2 + 1)\alpha\bigr) > 0.
+  \end{equation*}
+  Hence $P_{\mathrm{stu}}$ is strictly negative at its vertex $m_*(\alpha) := -\frac{4\alpha n + 2\alpha - 4n + 4}{2\alpha((\alpha-1)n + 2)}$. To verify $2\alpha m_*(\alpha) > n$, rewrite
+  \begin{align*}
+    2\alpha m_*(\alpha) - n
+    &= \frac{-(4\alpha n + 2\alpha - 4n + 4) - n\bigl((\alpha - 1)n + 2\bigr)}{(\alpha - 1)n + 2} \\
+    &= \frac{(n^2 + 2n - 4) - \alpha(n^2 + 4n + 2)}{(\alpha - 1)n + 2}.
+  \end{align*}
+  Since $n^2 + 4n + 2 > 0$ and $\alpha < \aT(n) = \frac{2(n-1)^2}{2n^2+1}$, the numerator exceeds its value at $\alpha = \aT(n)$, namely
+  \begin{equation*}
+    (n^2 + 2n - 4) - \frac{2(n-1)^2(n^2 + 4n + 2)}{2n^2 + 1}
+    = \frac{(n + 2)(3n - 4)}{2n^2 + 1} > 0 \qquad (\forall n \ge 2).
+  \end{equation*}
+  Equivalently, at $\alpha = \aT(n)$, the vertex $m_*(\aT(n)) = \frac{2n^2+1}{n-1}$ satisfies $m_*(\aT(n)) - \frac{n}{2\aT(n)} = \frac{(3n-4)(2n^2+1)}{4(n-1)^2} > 0$, proved in Lean by \texttt{student\_t\_integrability\_margin}. Thus $2\alpha m_*(\alpha) > n$ holds on the full interval $(\max(0, 1 - 2/n), \aT(n))$, and $T_\alpha(u_0) < 0$ strictly.
+\end{itemize}
+
+Finally, to pass from $t = 0$ to strictly positive time $t > 0$, let $u_t = P_t u_0$. Because $u_0 \in C^\infty(\R^n)$ satisfies $c_1(1+|x|)^{-2m} \le u_0(x) \le c_2(1+|x|)^{-2m}$ and $|\nabla^k u_0(x)| \le C_k(1+|x|)^{-2m-k}$ ($k \le 3$), Gaussian convolution preserves both the two-sided polynomial envelope $c_1'(1+|x|)^{-2m} \le u_t(x) \le c_2'(1+|x|)^{-2m}$ and the derivative bounds $|\nabla^k u_t(x)| \le C_k'(1+|x|)^{-2m-k}$ uniformly for $t \in [0, 1]$. Consequently, the integrands of $I_\alpha(u_t)$, $\E_\alpha[Y]$, and $T_\alpha(u_t)$ are dominated uniformly for $t \in [0, 1]$ by $C(1+|x|)^{-2m\alpha} \in L^1(\R^n)$. By the dominated convergence theorem, $T_\alpha(u_t) \to T_\alpha(u_0) < 0$ as $t \to 0^+$, whence $S_\alpha''(u_t) = -\alpha I_\alpha(u_t) T_\alpha(u_t) > 0$ for all sufficiently small $t > 0$.
+\end{proof}
+
+\subsection{Barenblatt Profiles, \texorpdfstring{$C^\infty$}{C-infinity} Boundary-Layer Smoothing, and Necessity for \texorpdfstring{$\alpha > 3$}{alpha > 3}}
+
+For $n \ge 1$, $\alpha > 0$, and $m > 3/\alpha$, consider the compactly supported Barenblatt profile
+\begin{equation}\label{eq:barenblatt}
+  u_{\mathrm{Bar}}(x) := \tilde{c}_{n,m}(1 - |x|^2)_+^m, \qquad |x| \le 1.
+\end{equation}
+
+\begin{lemma}[Exact Barenblatt dissipation formulas]\label{lem:barenblatt_exact}
+For $u_{\mathrm{Bar}}(x) = \tilde{c}_{n,m}(1 - |x|^2)_+^m$ on $\R^n$ with $m\alpha > 3$, the formal bulk integrals over $|x| < 1$ converge absolutely and satisfy
+\begin{align}
+  \frac{n\, T_\alpha(u_{\mathrm{Bar}})}{\alpha (\E_\alpha[Y])^2}
+  &= \frac{(\alpha m - 1)(2\alpha m + n - 2)\, P_{\mathrm{Bar},T}(\alpha, n, m)}{m(\alpha m - 3)(\alpha m - 2)(2\alpha m + n)}, \label{eq:bar_T} \\
+  \beff(u_{\mathrm{Bar}}) = \frac{n\, B_\alpha(u_{\mathrm{Bar}})}{\alpha (\E_\alpha[Y])^2}
+  &= \frac{2\, P_{\mathrm{Bar},R}(\alpha, n, m)}{m(\alpha m - 3)(\alpha m - 2)(2\alpha m + n)}, \label{eq:bar_R}
+\end{align}
+where
+\begin{align*}
+  P_{\mathrm{Bar},T}(\alpha, n, m)
+  &:= \alpha\bigl((\alpha - 1)n + 2\bigr) m^2 + \bigl(-4\alpha n - 2\alpha + 4n - 4\bigr) m + (2n + 4), \\
+  P_{\mathrm{Bar},R}(\alpha, n, m)
+  &:= 2\alpha^3 m^4 - \alpha^3 m^3 n - 2\alpha^3 m^3 + 2\alpha^2 m^3 n - 8\alpha^2 m^3 + 4\alpha^2 m^2 n + 8\alpha^2 m^2 \\
+  &\quad - 6\alpha m^2 n + 10\alpha m^2 - 5\alpha m n - 10\alpha m + m n^2 + 6 m n - 4 m - n^2 + 4.
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+Setting $s = |x|^2 \in (0, 1)$, the escort measure $\mu_\alpha$ induces $s \sim \mathrm{Beta}(\frac{n}{2}, m\alpha + 1)$ on $(0, 1)$. Direct differentiation yields $Y = 4m^2 s/(1-s)^2$ and $X + Y = -2mn/(1-s) + 4m(m-1)s/(1-s)^2$. Since $m\alpha > 3$, the factor $(1-s)^{m\alpha - 4}$ is integrable at $s = 1$, and evaluating $\E[s^j (1-s)^{-k}] = \frac{\Gamma(n/2+j)\Gamma(m\alpha+1-k)\Gamma(n/2+m\alpha+1)}{\Gamma(n/2)\Gamma(m\alpha+1)\Gamma(n/2+m\alpha+1+j-k)}$ for $(j,k) \in \{(1,2), (0,2), (1,3), (2,4)\}$ yields \eqref{eq:bar_T} and $\beff = \frac{n T_\alpha}{\alpha (\E_\alpha[Y])^2} - n(\alpha - 1)$, which simplifies to \eqref{eq:bar_R}.
+\end{proof}
+
+When $m > 3$, $u_{\mathrm{Bar}}$ already belongs to $C^2(\R^n)$ with vanishing derivatives on $|x| = 1$, but when $m \le 2$ (as needed when $m \to (3/\alpha)^+$ for $\alpha > 3$), $\Delta u_{\mathrm{Bar}}$ diverges at $|x| = 1$. The following smoothing lemma eliminates any boundary artifact rigorously.
+
+\begin{lemma}[$C^\infty$ Barenblatt boundary-layer smoothing]\label{lem:smooth_bar}
+Fix $n \ge 1$, $\alpha > 1$, and $m > 3/\alpha$. For $\varepsilon, \delta \in (0, 1/4)$, define the globally smooth, strictly positive, rapidly decaying probability density
+\begin{equation*}
+  u_{\varepsilon,\delta}(x) := Z_{\varepsilon,\delta}^{-1}\, \psi_\varepsilon(1 - |x|^2)^m\, e^{-\delta |x|^2},
+  \qquad \psi_\varepsilon(s) := \frac{s + \sqrt{s^2 + \varepsilon^2}}{2}.
+\end{equation*}
+Then as $\varepsilon \to 0^+$ followed by $\delta \to 0^+$, the exact integrals $I_\alpha(u_{\varepsilon,\delta})$, $\E_{\alpha}[Y](u_{\varepsilon,\delta})$, and $T_\alpha(u_{\varepsilon,\delta})$ converge to the bulk Barenblatt values of Lemma~\ref{lem:barenblatt_exact}. Consequently, whenever $T_\alpha(u_{\mathrm{Bar}}) < 0$ (respectively $B_\alpha(u_{\mathrm{Bar}}) < 0$), there exist $\varepsilon, \delta > 0$ and $t_0 > 0$ such that the $\alpha$-admissible heat-flow solution $u_t = P_t u_{\varepsilon,\delta}$ satisfies $S_\alpha''(u_t) > 0$ (respectively $h_\alpha''(u_t) > 0$) for all $t \in (0, t_0]$.
+\end{lemma}
+
+\begin{proof}
+Fix $\delta \in (0, 1/4)$. Set $s = 1 - |x|^2$ and $r_\varepsilon = \sqrt{s^2 + \varepsilon^2}$. Direct computation gives $\psi_\varepsilon(s) > 0$, $\psi_\varepsilon'(s) = \frac{1}{2}(1 + s/r_\varepsilon) \in (0, 1)$, $\psi_\varepsilon''(s) = \frac{\varepsilon^2}{2 r_\varepsilon^3} > 0$, and the elementary bounds:
+\begin{itemize}
+  \item For $s \ge \varepsilon$ (interior $|x|^2 \le 1 - \varepsilon$): $s \le \psi_\varepsilon(s) \le 2s$, $\psi_\varepsilon'(s) \le 1$, and $\psi_\varepsilon''(s) \le \varepsilon^2/(2s^3) \le 1/(2s)$.
+  \item For $|s| \le \varepsilon$ (boundary shell): $\frac{\varepsilon}{3} \le \psi_\varepsilon(s) \le 2\varepsilon$, $\psi_\varepsilon'(s) \le 1$, and $\psi_\varepsilon''(s) \le 1/(2\varepsilon)$.
+  \item For $s \le -\varepsilon$ (exterior $|x|^2 \ge 1 + \varepsilon$): $\psi_\varepsilon(s) = \frac{\varepsilon^2}{2(|s| + r_\varepsilon)} \le \frac{\varepsilon^2}{4|s|}$, $\psi_\varepsilon'(s) = \frac{\varepsilon^2}{2 r_\varepsilon(|s| + r_\varepsilon)} \le \frac{\varepsilon^2}{4s^2}$, and $\psi_\varepsilon''(s) \le \frac{\varepsilon^2}{2|s|^3}$.
+\end{itemize}
+Since $g_{\varepsilon,\delta} = m \log \psi_\varepsilon(1-|x|^2) - \delta |x|^2 + \mathrm{const}$, we have $|\nabla g| \lesssim \frac{|x|\psi_\varepsilon'}{\psi_\varepsilon} + \delta |x|$ and $|\Delta g + |\nabla g|^2| \lesssim \frac{|x|^2 \psi_\varepsilon'' + \psi_\varepsilon'}{\psi_\varepsilon} + \frac{|x|^2(\psi_\varepsilon')^2}{\psi_\varepsilon^2} + \delta(1 + |x|^2)$. Using $\frac{\psi_\varepsilon'}{\psi_\varepsilon} = \frac{1}{r_\varepsilon}$ and $\frac{\psi_\varepsilon''}{\psi_\varepsilon} \le \frac{1}{r_\varepsilon^2}$ uniformly for all $s \in \R$, the integrand $u_{\varepsilon,\delta}^\alpha (|\Delta g + |\nabla g|^2|^2 + |\nabla g|^4)$ is bounded by
+\begin{equation*}
+  C_{n,m,\alpha}\, \psi_\varepsilon(s)^{m\alpha} e^{-\alpha\delta |x|^2} \left( \frac{|x|^4 + 1}{r_\varepsilon^4} + \delta^2(1 + |x|^4) \right).
+\end{equation*}
+Let us bound the integral over the three regions:
+\begin{enumerate}
+  \item On $\{s \ge \varepsilon\}$: $\psi_\varepsilon(s)^{m\alpha} r_\varepsilon^{-4} \le 2^{m\alpha} s^{m\alpha - 4} \in L^1(B_1)$ because $m\alpha > 3$; by dominated convergence, this integral converges to the bulk integral of $u_{\mathrm{Bar}} e^{-\delta |x|^2}$ as $\varepsilon \to 0^+$.
+  \item On $\{|s| \le \varepsilon\}$: $\psi_\varepsilon(s)^{m\alpha} r_\varepsilon^{-4} \le (2\varepsilon)^{m\alpha} \varepsilon^{-4} = 2^{m\alpha}\varepsilon^{m\alpha - 4}$ over a spherical shell of volume $O(\varepsilon)$, contributing $O(\varepsilon^{m\alpha - 3}) \to 0$ as $\varepsilon \to 0^+$.
+  \item On $\{s \le -\varepsilon\}$: $\psi_\varepsilon(s)^{m\alpha} r_\varepsilon^{-4} \le (\varepsilon^2/(4|s|))^{m\alpha} |s|^{-4} = 4^{-m\alpha} \varepsilon^{2m\alpha} |s|^{-m\alpha - 4}$. Integrating $|s|^{-m\alpha - 4}$ from $|s| = \varepsilon$ to $\infty$ against $e^{-\alpha\delta |x|^2}(|x|^4+1)$ yields $O(\varepsilon^{2m\alpha} \cdot \varepsilon^{-m\alpha - 3}) = O(\varepsilon^{m\alpha - 3}) \to 0$ as $\varepsilon \to 0^+$.
+\end{enumerate}
+Hence as $\varepsilon \to 0^+$, the integrals converge to those of $(1-|x|^2)_+^m e^{-\delta|x|^2}$, which in turn converge by dominated convergence to those of $u_{\mathrm{Bar}}$ as $\delta \to 0^+$. Finally, for fixed $\varepsilon, \delta > 0$, $u_{\varepsilon,\delta}$ is globally smooth with Gaussian decay, so $u_t = P_t u_{\varepsilon,\delta}$ is $\alpha$-admissible and $T_\alpha(u_t) \to T_\alpha(u_{\varepsilon,\delta})$ (and $B_\alpha(u_t) \to B_\alpha(u_{\varepsilon,\delta})$) as $t \to 0^+$.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:tsallis}]
+Let $\alpha > 3$ and $n \ge 1$. Evaluating $P_{\mathrm{Bar},T}(\alpha, n, m)$ at the singular endpoint $m = 3/\alpha$ gives
+\begin{equation*}
+  P_{\mathrm{Bar},T}(\alpha, n, 3/\alpha) = \frac{(3 - \alpha)(n + 2)(n + 4)}{\alpha} < 0.
+\end{equation*}
+Hence for $m > 3/\alpha$ sufficiently close to $3/\alpha$, \eqref{eq:bar_T} gives $T_\alpha(u_{\mathrm{Bar}}) < 0$ (and since $\alpha > 3 > 1$, $B_\alpha(u_{\mathrm{Bar}}) < T_\alpha(u_{\mathrm{Bar}}) < 0$ as well). Lemma~\ref{lem:smooth_bar} yields an $\alpha$-admissible heat-flow solution on $\R^n$ with $S_\alpha''(u_t) > 0$ (and $h_\alpha''(u_t) > 0$). Finally, taking the intersection $\bigcap_{n \ge 1} [\aT(n), 3] = [1, 3]$ establishes part~(3).
+\end{proof}
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:renyi_low}}{1.3}: Exact Lower R\'enyi Threshold and Zero-Gap Diagrams for \texorpdfstring{$n \in \{1, 2, 3, 4\}$}{n in {1, 2, 3, 4}}}
+
+For $\alpha \in (0, 1)$, \eqref{eq:B_def} reads $B_\alpha(u) = T_\alpha(u) + \alpha(1 - \alpha)(\E_\alpha[Y])^2$, so Tsallis concavity ($T_\alpha \ge 0$) immediately implies R\'enyi concavity ($B_\alpha \ge 0$) on $[\aT(n), 1]$. Surprisingly, single Student-$t$ densities do \emph{not} close the converse all the way up to $\aT(n)$: for example, in $n = 2$, single Student-$t$ densities only violate $B_\alpha \ge 0$ on $(0, 1/5)$ (where $\frac{n(n^2+6n-8)}{n^3+8n^2+12n+16} = \frac{1}{5}$), leaving the gap $(1/5, 2/9)$ untouched. The following lemma closes this gap completely in every dimension $n \ge 2$.
+
+\begin{lemma}[Two-Scale Escort-Weight Dilution Lemma]\label{lem:dilution}
+Let $n \ge 2$ and $\alpha \in (0, 1)$. Suppose $v_1 \in C^\infty(\R^n)$ is a positive probability density with polynomial decay $v_1(x) \asymp (1+|x|)^{-2m}$ ($2m\alpha > n$) and $|\nabla^k v_1(x)| \lesssim (1+|x|)^{-2m-k}$ ($k \le 2$) satisfying $T_\alpha(v_1) < 0$. Then there exists a smooth $\alpha$-admissible heat-flow solution $u_t = P_t u_0$ on $\R^n$ with $h_\alpha''(u_t) > 0$ for all sufficiently small $t > 0$.
+\end{lemma}
+
+\begin{proof}
+Let $\phi_R(x) := (2\pi R^2)^{-n/2} \exp(-|x|^2/(2R^2))$ be the isotropic Gaussian density of variance $R^2$ ($R \ge 1$). For any target escort weight $\lambda \in (0, 1)$ and separation $L \ge 1$, define the convex mixture
+\begin{equation*}
+  u_{R,L}(x) := p\, v_1(x) + (1 - p)\, \phi_R(x - L e_1),
+\end{equation*}
+where $p = p(R, \lambda) \in (0, 1)$ is chosen so that
+\begin{equation*}
+  \frac{p^\alpha I_\alpha(v_1)}{p^\alpha I_\alpha(v_1) + (1 - p)^\alpha I_\alpha(\phi_R)} = \lambda.
+\end{equation*}
+Since $I_\alpha(\phi_R) = c_{\alpha,n} R^{n(1-\alpha)} \to \infty$ as $R \to \infty$, such a unique $p = p(R, \lambda) \in (0, 1)$ exists for every $R \ge 1$ and $\lambda \in (0, 1)$ (in fact $p/(1-p) \sim c R^{n(1-\alpha)/\alpha}$).
+
+Fix $R \ge 1$ and $\lambda \in (0, 1)$, and partition $\R^n = H_1 \cup H_2$ by the hyperplane $H_1 := \{x_1 < L/2\}$, $H_2 := \{x_1 \ge L/2\}$. Because $v_1$ decays polynomially while $\phi_R$ decays like a Gaussian, we estimate the overlap on $H_1$ and $H_2$ separately by decomposing $H_2$ into the Gaussian-dominated region $H_2 \setminus E_L$ and the far-tail crossover set $E_L := \{x \in H_2 : p v_1(x) \ge \frac{1}{2}(1-p)\phi_R(x - L e_1)\}$. Since $2m\alpha > n$ and $|\nabla^k v_1(x)| \lesssim (1+|x|)^{-2m-k}$ ($k \le 2$), we have on $E_L$ that $u_{R,L} \asymp p v_1$ and the total contribution of $u_{R,L}^\alpha (1 + |\nabla \log u_{R,L}|^4 + |\Delta u_{R,L}/u_{R,L}|^2)$ over $E_L \subset \{|x| \ge L/2\}$ is $O(L^{n - 2m\alpha}) \to 0$ as $L \to \infty$. On $H_2 \setminus E_L$, we have $p v_1 < \frac{1}{2}(1-p)\phi_R(\cdot - L e_1)$, so $u_{R,L} \asymp (1-p)\phi_R(\cdot - L e_1)$ with relative perturbation $O(L^{-2m})$ uniformly on every fixed ball $\{|x - L e_1| \le M\}$, while the Gaussian tail outside $\{|x - L e_1| > M\}$ is uniformly dominated by an integrable envelope in $x - L e_1$. Symmetrically, on $H_1$, $\phi_R(\cdot - L e_1)$ and its derivatives are $O(e^{-c L^2 / R^2})$ uniformly on $\{|x| \le L/4\}$, while the tail $\{x \in H_1 : |x| > L/4\}$ contributes $O(L^{n - 2m\alpha}) + O(e^{-c L^2/R^2}) \to 0$. Therefore, by dominated convergence as $L \to \infty$ (with $R$ and $\lambda$ fixed),
+\begin{align*}
+  I_\alpha(u_{R,L}) &\longrightarrow p^\alpha I_\alpha(v_1) + (1 - p)^\alpha I_\alpha(\phi_R), \\
+  \E_\alpha[Y](u_{R,L}) &\longrightarrow \lambda\,\E_\alpha[Y](v_1) + (1 - \lambda)\,\E_\alpha[Y](\phi_R), \\
+  T_\alpha(u_{R,L}) &\longrightarrow \lambda\, T_\alpha(v_1) + (1 - \lambda)\, T_\alpha(\phi_R).
+\end{align*}
+Now compute the Gaussian quantities $\E_\alpha[Y](\phi_R) = \frac{n}{\alpha R^2}$ and $T_\alpha(\phi_R) = \bigl(\alpha(\alpha - 1) + \frac{2\alpha}{n}\bigr)\frac{n^2}{\alpha^2 R^4}$. Sending $R \to \infty$ (with $\lambda$ fixed), both vanish, so
+\begin{equation*}
+  \lim_{R \to \infty} \lim_{L \to \infty} B_\alpha(u_{R,L})
+  = \lambda\, T_\alpha(v_1) + \alpha(1 - \alpha)\,\lambda^2 \bigl(\E_\alpha[Y](v_1)\bigr)^2.
+\end{equation*}
+Since $T_\alpha(v_1) < 0$ and $\alpha(1 - \alpha)(\E_\alpha[Y](v_1))^2 > 0$, choosing any $\lambda \in \bigl(0,\, \min(1, \frac{-T_\alpha(v_1)}{\alpha(1-\alpha)(\E_\alpha[Y](v_1))^2})\bigr)$ makes the limit strictly negative (formalized in Lean as \texttt{two\_scale\_dilution\_lemma}). Picking sufficiently large $R$ and then sufficiently large $L$ produces a smooth positive density $u_0 = u_{R,L}$ with polynomial tail $(1+|x|)^{-2m}$ and $B_\alpha(u_0) < 0$; dominated convergence along $u_t = P_t u_0$ as $t \to 0^+$ then gives $h_\alpha''(u_t) = -\alpha B_\alpha(u_t) > 0$ for all small $t > 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:renyi_low}]
+Part~(1) follows immediately from Theorem~\ref{thm:tsallis} (which gives $T_\alpha \ge 0 \implies B_\alpha \ge 0$ on $[\aT(n), 1]$) and Lemma~\ref{lem:dilution} applied to the Student-$t$ Tsallis witness $v_1$ on $(0, \aT(n))$.
+
+For Part~(2) ($\alpha = 3$), set $\mu_2 = \frac{2}{3}$ and $\mu_1 = -\frac{4}{3}$ in \eqref{eq:M_def} for $m > 1$. Direct expansion (formally proved in Lean as \texttt{alpha3\_sos\_identity}) yields the exact identity
+\begin{equation}\label{eq:alpha3_sos}
+  v^T M(3, m, -\tfrac{4}{3}, \tfrac{2}{3}) v
+  = \frac{2}{3m(m - 1)}\bigl(m s - X + (m - 1)Y\bigr)^2 + \frac{2(2m + 1)}{3m}(X + Y)^2.
+\end{equation}
+Dropping the first square, applying Cauchy-Schwarz to the second square, and using $\E_3[X + Y] = -2\,\E_3[Y]$ from \eqref{eq:C1} gives
+\begin{equation*}
+  T_3(u) \ge \frac{2(2m + 1)}{3m}\,\E_3\bigl[(X + Y)^2\bigr] \ge \frac{8(2m + 1)}{3m}\bigl(\E_3[Y]\bigr)^2.
+\end{equation*}
+Subtracting $6(\E_3[Y])^2$ gives $B_3(u) \ge \frac{8(2m+1) - 18m}{3m}(\E_3[Y])^2 = \frac{2(4-m)}{3m}(\E_3[Y])^2$, whence $\beff(u) \ge \frac{2(4-m)}{9}$ (and for $m = n = 1$, $T_3(u) = 2\E_3[(X+Y)^2] \ge 8(\E_3[Y])^2 \implies \beff(u) \ge \frac{2}{3}$). Thus $h_3''(u_t) + \frac{2(4-n)}{9n}(h_3'(u_t))^2 \le 0$ for $n \in \{1, 2, 3, 4\}$.
+
+For Part~(3), necessity outside $[\aT(n), 3]$ follows from Part~(1) (for $\alpha < \aT(n)$) and Theorem~\ref{thm:tsallis} (for $\alpha > 3$, since $B_\alpha < T_\alpha < 0$). For sufficiency on $[1, 3]$ when $n \in \{2, 3, 4\}$, we already proved $M_{\mathrm{unif}} = M(\alpha, n, \mu_{1,\mathrm{mid}}, 2/\alpha) \succeq 0$ in \eqref{eq:unif_m00} to \eqref{eq:unif_det3}. Substituting $\mu_2 = 2/\alpha$ into \eqref{eq:beta_from_M} yields the remarkably simple $\alpha$-free expression
+\begin{equation}\label{eq:beta_mu2_2overa}
+  \beta\bigl(M(\alpha, n, \mu_1, 2/\alpha)\bigr) = \frac{16 + 8\mu_1 - (n - 1)\mu_1^2}{8}.
+\end{equation}
+Evaluating \eqref{eq:beta_mu2_2overa} at $\mu_1 = \mu_{1,\mathrm{mid}}(\alpha, n)$ from \eqref{eq:M_unif_params} gives for $n = 2, 3, 4$:
+\begin{align*}
+  \beta_{\mathrm{mid}}(\alpha, 2) &= \frac{2(9 + 6\alpha - \alpha^2)}{(2\alpha + 3)^2}
+    = \frac{2\bigl(18 - (3 - \alpha)^2\bigr)}{(2\alpha + 3)^2} > 0, \\
+  \beta_{\mathrm{mid}}(\alpha, 3) &= \frac{3(9 + 48\alpha - 11\alpha^2)}{(8\alpha + 3)^2}
+    = \frac{3\bigl(54 + 18(3-\alpha) - 11(3-\alpha)^2\bigr)}{(8\alpha + 3)^2} > 0, \\
+  \beta_{\mathrm{mid}}(\alpha, 4) &= \frac{(3 - \alpha)(17\alpha - 3)}{24\alpha^2} \ge 0,
+\end{align*}
+for every $\alpha \in [1, 3]$ (formally verified in Lean as \texttt{dim2\_beta\_mid\_pos}, \texttt{dim3\_beta\_mid\_pos}, and \texttt{dim4\_beta\_mid\_nonneg}). By Lemma~\ref{lem:master_sos}, $h_\alpha''(u_t) \le 0$ for all $\alpha \in [1, 3]$ when $n \in \{2, 3, 4\}$ (and for $n = 1$, Proposition~\ref{prop:dim1_sos} proves $\beff \ge \bSOS(\alpha, 1) > 0$ on $(0, 3]$).
+\end{proof}
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:shannon_rigidity}}{1.4}: Unique Shannon Rigidity for Costa's Entropy Power}
+
+Sufficiency at $\alpha = 1$ is Costa's classical theorem \cite{Costa1985} (and also follows immediately from \eqref{eq:beta_bochner} at $\alpha = 1$). We now prove necessity in every fixed dimension $n \ge 1$ by an elementary, self-contained calculation.
+
+Fix $a \ge 1$ and let $v_t = P_t \mu_a$ be the 1D heat flow starting from the discrete probability law $\mu_a = \frac{1}{2a^2}\delta_{-a} + (1 - \frac{1}{a^2})\delta_0 + \frac{1}{2a^2}\delta_a$, which has mean $0$, variance $1$, and fourth moment $a^2$ (excess kurtosis $\kappa_4 = a^2 - 3$). For the $n$-fold i.i.d.\ product $u_t(x) = \prod_{j=1}^n v_t(x_j)$ solving $\partial_t u = \Delta u$ on $\R^n$, additivity of R\'enyi entropy gives $h_\alpha(u_t) = n\, h_\alpha(v_t)$, so
+\begin{equation*}
+  N_{\alpha,2}(u_t) = \exp\!\left(\frac{2}{n}\, h_\alpha(u_t)\right) = \exp\bigl(2 h_\alpha(v_t)\bigr) = N_{\alpha,2}(v_t)
+\end{equation*}
+is completely independent of $n$. Thus it suffices to analyze the 1D density $v_t$ for $t > 0$.
+
+Set $\varepsilon := \frac{1}{2t} > 0$ and change variables $x = \sqrt{2t}\, y = y / \sqrt{\varepsilon}$. Then
+\begin{equation*}
+  v_t(y/\sqrt{\varepsilon}) = \frac{1}{\sqrt{4\pi t}}\, e^{-y^2/2}\, G_a(\varepsilon, y),
+  \qquad
+  G_a(\varepsilon, y) := \left(1 - \frac{1}{a^2}\right) + \frac{1}{a^2}\, e^{-a^2 \varepsilon / 2} \cosh(a \sqrt{\varepsilon}\, y).
+\end{equation*}
+Consequently, letting $\mathrm{d}\gamma_\alpha(y) := \sqrt{\frac{\alpha}{2\pi}}\, e^{-\alpha y^2 / 2} \dd y$ denote the centered Gaussian law $\mathcal{N}(0, 1/\alpha)$ and $J(\varepsilon) := \int_\R G_a(\varepsilon, y)^\alpha \dd\gamma_\alpha(y)$, we have
+\begin{equation*}
+  I_\alpha(v_t) = (4\pi t)^{(1-\alpha)/2} \sqrt{\frac{2\pi}{\alpha}}\, J(\varepsilon),
+  \qquad
+  N_{\alpha,2}(v_t) = c_\alpha\, t\, J(\varepsilon)^{\frac{2}{1-\alpha}},
+\end{equation*}
+where $c_\alpha = 4\pi (\alpha/(2\pi))^{1/(\alpha-1)} \cdot (2\pi)^{1/(\alpha-1)} = 4\pi \alpha^{1/(\alpha-1)} > 0$.
+
+\begin{lemma}[Rigorous regularity and Taylor expansion of $J(\varepsilon)$ at $\varepsilon = 0$]\label{lem:J_smooth}
+Fix $\alpha > 0$ and $a \ge 1$. On $[0, \varepsilon_0]$ with $\varepsilon_0 := \frac{\alpha}{8a^2}$, the function $J(\varepsilon)$ belongs to $C^3([0, \varepsilon_0])$, with derivatives computed by differentiating under the integral sign, and satisfies
+\begin{equation}\label{eq:J_expansion}
+  J(\varepsilon)
+  = 1 + \frac{1 - \alpha}{2}\,\varepsilon
+    + \frac{\alpha - 1}{8\alpha}\Bigl(a^2(\alpha - 1) + \alpha^2 - 2\alpha + 3\Bigr)\varepsilon^2
+    + O(\varepsilon^3),
+\end{equation}
+whence $F(\varepsilon) := J(\varepsilon)^{2/(1-\alpha)} \in C^3([0, \varepsilon_0])$ satisfies
+\begin{equation}\label{eq:F_expansion}
+  F(\varepsilon) = 1 + \varepsilon - \frac{(a^2 - 3)(\alpha - 1)}{4\alpha}\,\varepsilon^2 + O(\varepsilon^3),
+\end{equation}
+with $F'(\varepsilon)$ and $F''(\varepsilon)$ matching the term-by-term derivatives of \eqref{eq:F_expansion} up to $O(\varepsilon^2)$ and $O(\varepsilon)$ respectively.
+\end{lemma}
+
+\begin{proof}
+Because $\cosh(a\sqrt{\varepsilon}\,y) = \sum_{k=0}^\infty \frac{(a^2 \varepsilon)^k y^{2k}}{(2k)!}$ is an entire function of $\varepsilon \in \R$ for each fixed $y \in \R$, so is $G_a(\varepsilon, y) = (1 - a^{-2}) + a^{-2} e^{-a^2\varepsilon/2}\cosh(a\sqrt{\varepsilon}\,y)$. For $\varepsilon \in [0, \varepsilon_0]$ and all $y \in \R$, since $\cosh \ge 1$ and $1 - a^{-2} + a^{-2}e^{-a^2\varepsilon/2} \ge e^{-a^2\varepsilon/2}$, we have the uniform two-sided bounds
+\begin{equation*}
+  e^{-\alpha/16} \le e^{-a^2\varepsilon/2} \le G_a(\varepsilon, y) \le 1 + e^{a\sqrt{\varepsilon}|y|} \le 2 e^{a\sqrt{\varepsilon}|y|}.
+\end{equation*}
+Moreover, every $\varepsilon$-derivative $\partial_\varepsilon^k G_a(\varepsilon, y)$ ($k \in \{1, 2, 3\}$) satisfies $|\partial_\varepsilon^k G_a(\varepsilon, y)| \le C_{a,k}(1 + y^{2k}) e^{a\sqrt{\varepsilon}|y|}$. Because $G_a(\varepsilon, y)$ is uniformly bounded away from $0$ on $[0, \varepsilon_0] \times \R$, for every $\alpha > 0$ (including $\alpha \in (0, 1)$ where $\alpha - 3 < 0$), the chain-rule derivatives $\partial_\varepsilon^k (G_a(\varepsilon, y)^\alpha)$ ($k \in \{1, 2, 3\}$) obey the uniform domination bound
+\begin{equation*}
+  \bigl|\partial_\varepsilon^k \bigl(G_a(\varepsilon, y)^\alpha\bigr)\bigr|
+  \le C_{a,\alpha,k}(1 + y^{2k}) e^{\max(\alpha, 3) a \sqrt{\varepsilon_0} |y|},
+\end{equation*}
+which is integrable against $\mathrm{d}\gamma_\alpha(y) = \sqrt{\frac{\alpha}{2\pi}} e^{-\alpha y^2/2}\dd y$. By dominated convergence, differentiation under the integral sign up to order $3$ is valid on $[0, \varepsilon_0]$, so $J \in C^3([0, \varepsilon_0])$ with $J(0) = 1 > 0$, hence $F = J^{2/(1-\alpha)} \in C^3([0, \varepsilon_0])$ as well, and Taylor's theorem with remainder applies directly to $F$, $F'$, and $F''$.
+
+To evaluate the Taylor coefficients at $\varepsilon = 0$, expand $G_a(\varepsilon, y)$ to order $\varepsilon^2$:
+\begin{equation*}
+  G_a(\varepsilon, y) = 1 + \frac{y^2 - 1}{2}\,\varepsilon + \frac{a^2(y^4 - 6y^2 + 3)}{24}\,\varepsilon^2 + O_y(\varepsilon^3).
+\end{equation*}
+Raising to the power $\alpha$ yields
+\begin{equation*}
+  G_a(\varepsilon, y)^\alpha = 1 + \frac{\alpha}{2}(y^2 - 1)\varepsilon
+  + \left[\frac{\alpha a^2}{24}(y^4 - 6y^2 + 3) + \frac{\alpha(\alpha - 1)}{8}(y^2 - 1)^2\right]\varepsilon^2 + O_y(\varepsilon^3).
+\end{equation*}
+Taking expectations under $Y \sim \mathcal{N}(0, 1/\alpha)$ using $\E[Y^2] = 1/\alpha$ and $\E[Y^4] = 3/\alpha^2$:
+\begin{align*}
+  \E[Y^2 - 1] &= \frac{1 - \alpha}{\alpha}, \\
+  \E[(Y^2 - 1)^2] &= \frac{3}{\alpha^2} - \frac{2}{\alpha} + 1 = \frac{\alpha^2 - 2\alpha + 3}{\alpha^2}, \\
+  \E[Y^4 - 6Y^2 + 3] &= \frac{3}{\alpha^2} - \frac{6}{\alpha} + 3 = \frac{3(\alpha - 1)^2}{\alpha^2}.
+\end{align*}
+Substituting these moments into $\E[G_a(\varepsilon, Y)^\alpha]$ gives \eqref{eq:J_expansion}:
+\begin{equation*}
+  J(0) = 1, \qquad J'(0) = \frac{1 - \alpha}{2}, \qquad
+  \frac{J''(0)}{2} = \frac{\alpha - 1}{8\alpha}\Bigl(a^2(\alpha - 1) + \alpha^2 - 2\alpha + 3\Bigr).
+\end{equation*}
+Using $\log(1 + b_1\varepsilon + b_2\varepsilon^2 + O(\varepsilon^3)) = b_1\varepsilon + (b_2 - \frac{1}{2}b_1^2)\varepsilon^2 + O(\varepsilon^3)$, we compute
+\begin{align*}
+  \frac{J''(0)}{2} - \frac{J'(0)^2}{2}
+  &= \frac{\alpha - 1}{8\alpha}\Bigl(a^2(\alpha - 1) + \alpha^2 - 2\alpha + 3 - \alpha(\alpha - 1)\Bigr)
+   = \frac{\alpha - 1}{8\alpha}\Bigl((a^2 - 1)\alpha - a^2 + 3\Bigr).
+\end{align*}
+Multiplying $\log J(\varepsilon)$ by $\frac{2}{1 - \alpha}$ gives $\frac{2}{1-\alpha}\log J(\varepsilon) = \varepsilon + c_2 \varepsilon^2 + O(\varepsilon^3)$ with $c_2 = -\frac{(a^2 - 1)\alpha - a^2 + 3}{4\alpha}$. Finally, exponentiating yields $F(\varepsilon) = 1 + \varepsilon + (c_2 + \frac{1}{2})\varepsilon^2 + O(\varepsilon^3)$, where
+\begin{equation*}
+  c_2 + \frac{1}{2}
+  = \frac{-(a^2 - 1)\alpha + a^2 - 3 + 2\alpha}{4\alpha}
+  = -\frac{(a^2 - 3)(\alpha - 1)}{4\alpha},
+\end{equation*}
+establishing \eqref{eq:F_expansion}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:shannon_rigidity}]
+By Lemma~\ref{lem:J_smooth}, $F(\varepsilon) = J(\varepsilon)^{2/(1-\alpha)}$ lies in $C^3([0, \varepsilon_0])$ with second derivative $F''(\varepsilon) = -\frac{(a^2-3)(\alpha-1)}{2\alpha} + O(\varepsilon)$. Writing $N_{\alpha,2}(u_t) = c_\alpha t F(\frac{1}{2t})$ and applying the chain rule directly (without differentiating asymptotic remainders) gives
+\begin{equation*}
+  \frac{\mathrm{d}}{\mathrm{d}t}\Bigl(t F\!\left(\tfrac{1}{2t}\right)\Bigr) = F(\varepsilon) - \varepsilon F'(\varepsilon),
+  \qquad
+  \frac{\mathrm{d}^2}{\mathrm{d}t^2}\Bigl(t F\!\left(\tfrac{1}{2t}\right)\Bigr) = \frac{1}{4t^3}\, F''\!\left(\tfrac{1}{2t}\right).
+\end{equation*}
+Substituting $F''(\frac{1}{2t}) = -\frac{(a^2-3)(\alpha-1)}{2\alpha} + O(t^{-1})$ yields \eqref{eq:shannon_asymp}:
+\begin{equation*}
+  \frac{\mathrm{d}^2}{\mathrm{d}t^2} N_{\alpha,2}(u_t)
+  = c_\alpha \left( -\frac{(a^2 - 3)(\alpha - 1)}{8\alpha\, t^3} + O(t^{-4}) \right).
+\end{equation*}
+Choosing $a = 1$ gives $+\frac{\alpha - 1}{4\alpha t^3} > 0$ for every $\alpha > 1$; choosing $a = 2$ gives $+\frac{1 - \alpha}{8\alpha t^3} > 0$ for every $\alpha \in (0, 1)$.
+
+Finally, at $\alpha = 2$ and $a = 1$, $I_2(v_t) = \int_\R v_t(x)^2 \dd x = \frac{1}{4\sqrt{2\pi t}}(1 + e^{-1/(2t)})$, so $N_{2,2}(u_t) = I_2(v_t)^{-2} = 32\pi \frac{t}{(1 + q)^2}$ with $q = e^{-1/(2t)}$. Differentiating twice using $q' = q/(2t^2)$ gives
+\begin{equation*}
+  \frac{\mathrm{d}}{\mathrm{d}t}\left(\frac{t}{(1+q)^2}\right) = \frac{1 + q - q/t}{(1 + q)^3},
+  \qquad
+  \frac{\mathrm{d}^2}{\mathrm{d}t^2}\left(\frac{t}{(1+q)^2}\right) = \frac{q(2q - 1)}{2 t^3 (1 + q)^4},
+\end{equation*}
+which is strictly positive whenever $q > 1/2$, i.e.\ $t > \frac{1}{2\log 2}$. (At $t = 1$, $q = e^{-1/2} > 1/2$ is certified purely in exact rational arithmetic in \texttt{verify/verify\_zero\_float.py}.)
+\end{proof}
+
+\section{Proof of Theorems~\texorpdfstring{\ref{thm:dim_free}}{1.5} and~\texorpdfstring{\ref{thm:dim_dep}}{1.6}: Dimension-Free Sharpness, Dimension-Dependent Exponents, and Phase Envelope}
+
+\subsection{Dimension-Free Sharpness (Theorem~\texorpdfstring{\ref{thm:dim_free}}{1.5})}
+
+Sufficiency of $\alpha \in [1, 2]$ and $\beta \le 2(2 - \alpha)$ across all $n \ge 1$ follows immediately from the standard Bochner bound \eqref{eq:beta_bochner} proved in Section~\ref{subsec:bochner} below (and recovers \cite[Theorems~5 and~8]{WuYu2026}).
+
+For necessity, first note that for any $\alpha \in (0, 1)$, Theorem~\ref{thm:renyi_low} shows that $h_\alpha''(u_t) \le 0$ already fails for all dimensions $n$ with $\aT(n) > \alpha$ (since $\aT(n) \to 1^-$ as $n \to \infty$). Next, fix any $\alpha \ge 1$ and any $c > 0$, and consider the Barenblatt profile $u_{\mathrm{Bar}}$ of Lemma~\ref{lem:barenblatt_exact} in dimension $n$ with exponent $m = \frac{c n}{\alpha}$ (valid for all $n > 3/c$). Substituting $m = c n/\alpha$ into \eqref{eq:bar_R}, the highest-degree terms in $n$ in the numerator and denominator are degree $n^4$:
+\begin{align*}
+  2\,P_{\mathrm{Bar},R}(\alpha, n, c n/\alpha)
+  &= 2\left(\frac{2 c^4}{\alpha} - c^3 + \frac{2 c^3}{\alpha}\right) n^4 + O_{c,\alpha}(n^3) \\
+  &= \frac{2 c^3(2c + 2 - \alpha)}{\alpha}\, n^4 + O_{c,\alpha}(n^3), \\
+  m(\alpha m - 3)(\alpha m - 2)(2\alpha m + n)
+  &= \frac{c^3(2c + 1)}{\alpha}\, n^4 + O_{c,\alpha}(n^3).
+\end{align*}
+Dividing gives \eqref{eq:barenblatt_limit}: $\lim_{n \to \infty} \beff(u_{\mathrm{Bar}}; m = cn/\alpha) = \frac{2(2c + 2 - \alpha)}{2c + 1}$. By Lemma~\ref{lem:smooth_bar}, for every $\alpha \ge 1$, every $c > 0$, and every $\varepsilon > 0$, there exists $n_0$ and an $\alpha$-admissible heat-flow solution on $\R^{n_0}$ with $\beff < \frac{2(2c + 2 - \alpha)}{2c + 1} + \varepsilon$. Letting $c \to 0^+$ yields $\inf_{n \ge 1} \beta_*(\alpha, n) \le 2(2 - \alpha)$. In particular, when $\alpha > 2$, $2(2-\alpha) < 0$, so $h_\alpha''(u_t) \le 0$ fails in all sufficiently high dimensions, and when $\alpha \in [1, 2]$, no dimension-free exponent $\beta > 2(2-\alpha)$ is possible. This completes the proof of Theorem~\ref{thm:dim_free}.
+
+\subsection{Dimension \texorpdfstring{$n = 1$}{n = 1} Closed-Form Exponent (Theorem~\texorpdfstring{\ref{thm:dim_dep}}{1.6}(1))}
+
+\begin{proposition}\label{prop:dim1_sos}
+For $n = 1$ and every $\alpha \in (0, 3]$, every $\alpha$-admissible heat-flow solution on $\R$ satisfies
+\begin{equation*}
+  h_\alpha''(u_t) + \bSOS(\alpha, 1)\,\bigl(h_\alpha'(u_t)\bigr)^2 \le 0,
+  \qquad
+  \bSOS(\alpha, 1) := \frac{4}{3} - \frac{2\alpha}{9} + \frac{4}{9}\sqrt{2\alpha(3 - \alpha)}.
+\end{equation*}
+\end{proposition}
+
+\begin{proof}
+In $n = 1$, $s = X = g''$, and Lemma~\ref{lem:ibp} gives $\E_\alpha[X + \alpha Y] = 0$ and $\E_\alpha[X Y + \frac{\alpha}{3} Y^2] = 0$. For any $\mu_1 \in \R$, write $T_\alpha(u) = \E_\alpha[(X, Y) M_{1\mathrm{D}}(\mu_1) (X, Y)^T]$ where
+\begin{equation*}
+  M_{1\mathrm{D}}(\mu_1) := \begin{pmatrix} 2 & \frac{\alpha + 2 - \mu_1}{2} \\ \frac{\alpha + 2 - \mu_1}{2} & \alpha - \frac{\alpha}{3}\mu_1 \end{pmatrix}.
+\end{equation*}
+Since $M_{1\mathrm{D}, 00} = 2 > 0$, we have $M_{1\mathrm{D}}(\mu_1) \succeq 0$ if and only if
+\begin{equation*}
+  4\det M_{1\mathrm{D}}(\mu_1) = -\mu_1^2 + \left(4 - \frac{2\alpha}{3}\right)\mu_1 - (\alpha - 2)^2 \ge 0.
+\end{equation*}
+The discriminant of this quadratic in $\mu_1$ factors identically as $\frac{32}{9}\alpha(3 - \alpha)$ (verified in Lean as \texttt{dim1\_sos\_discriminant\_identity}), which is nonnegative for all $\alpha \in (0, 3]$, yielding the maximal feasible multiplier
+\begin{equation*}
+  \mu_1^{\max}(\alpha) := 2 - \frac{\alpha}{3} + \frac{2}{3}\sqrt{2\alpha(3 - \alpha)}.
+\end{equation*}
+By Jensen's inequality with $\E_\alpha[X] = -\alpha \E_\alpha[Y]$, we obtain
+\begin{equation*}
+  T_\alpha(u) \ge (-\alpha, 1)\, M_{1\mathrm{D}}(\mu_1^{\max})\, (-\alpha, 1)^T (\E_\alpha[Y])^2
+  = \left(\alpha(\alpha - 1) + \frac{2\alpha}{3}\mu_1^{\max}(\alpha)\right) (\E_\alpha[Y])^2,
+\end{equation*}
+whence $\beff(u) \ge \frac{2}{3}\mu_1^{\max}(\alpha) = \bSOS(\alpha, 1)$.
+
+To see strict improvement over \cite[Theorem~2]{WuYuGuo2025} on $(0, 3] \setminus \{1\}$: on $(0, 1)$, $\bSOS(\alpha, 1)$ is strictly concave in $\alpha$, equals $\frac{4}{3} > 1$ at $\alpha = 0^+$, and equals $2$ at $\alpha = 1$, hence lies strictly above the chord $\alpha + 1$ of \cite{WuYuGuo2025} on $(0, 1)$. On $(1, 3]$, solving $\bSOS(\alpha, 1) = 1$ yields $(3 - 2\alpha)^2 = 32\alpha(3-\alpha) \iff 4\alpha^2 - 12\alpha + 1 = 0$ (\texttt{dim1\_wyg\_root\_identity}), whose root in $(1, 3]$ is $\alpha = \frac{3}{2} + \sqrt{2}$, recovering the exact endpoint of \cite{WuYuGuo2025} while staying strictly above $1$ on $(1, \frac{3}{2} + \sqrt{2})$ and strictly above $0$ on $[\frac{3}{2} + \sqrt{2}, 3]$.
+\end{proof}
+
+\subsection{Standard Bochner Closed-Form Bound (Theorem~\texorpdfstring{\ref{thm:dim_dep}}{1.6}(2))}\label{subsec:bochner}
+
+Setting $\mu_1 = 0$ in \eqref{eq:M_def} (equivalently using only the trace Bochner bound $|\Hess g|^2 + \langle \Ric(L)\nabla g, \nabla g\rangle \ge (L g)^2/m$ in \eqref{eq:bochner_exact} without the tangential variable $s$) reduces the quadratic form to the $2 \times 2$ matrix
+\begin{equation*}
+  M_{\mathrm{std}}(\alpha, m, \mu_2)
+  := \begin{pmatrix} 2 - \frac{m-1}{m}\mu_2 & \frac{\alpha+2}{2} - \frac{3\alpha}{4}\mu_2 \\ \frac{\alpha+2}{2} - \frac{3\alpha}{4}\mu_2 & \alpha - \frac{\alpha^2}{2}\mu_2 \end{pmatrix}.
+\end{equation*}
+Direct evaluation gives $(-\alpha, 1) M_{\mathrm{std}} (-\alpha, 1)^T = \alpha(\alpha - 1) + \frac{\alpha^2 \mu_2}{m}$, so whenever $M_{\mathrm{std}} \succeq 0$, Jensen's inequality gives $\beff(u) \ge \beta := \alpha \mu_2$. Rewriting $\det M_{\mathrm{std}} \ge 0$ in terms of $\beta = \alpha \mu_2$ yields
+\begin{equation*}
+  -16m \det M_{\mathrm{std}} = (m + 8)\beta^2 + 4\bigl((\alpha - 2)m - 4\bigr)\beta + 4m(\alpha - 2)^2 \le 0.
+\end{equation*}
+Its discriminant in $\beta$ factors as $16\bigl(16 + 8m(2 - \alpha)(\alpha - 1)\bigr)$ (\texttt{std\_bochner\_discriminant\_identity}), which is nonnegative precisely for $\alpha \in [1, \frac{3 + \sqrt{1 + 8/m}}{2}]$ (and also for $\alpha < 1$ close to $1$). Taking the larger root gives \eqref{eq:beta_bochner}; moreover, $M_{\mathrm{std}, 00} = 2 - \frac{m-1}{m}\frac{\beta_{\mathrm{Bochner}}}{\alpha} > 0$ because $\beta_{\mathrm{Bochner}} \le 2$ on $[1, \frac{3+\sqrt{1+8/m}}{2}]$ (at $\alpha = 1$, $\beta_{\mathrm{Bochner}} = 2$ and $M_{\mathrm{std}, 00} = 2/m > 0$; for $\alpha > 1$, $\beta_{\mathrm{Bochner}} < 2 < 2\alpha$, so $\frac{m-1}{m}\frac{\beta}{\alpha} < 2$). For $\alpha \in (1, 2]$, $\sqrt{16 + 8m(2-\alpha)(\alpha-1)} > 4$ implies
+\begin{equation*}
+  \beta_{\mathrm{Bochner}}(\alpha, m) > \frac{2(2 - \alpha)m + 16}{m + 8} = 2(2 - \alpha) + \frac{16(\alpha - 1)}{m + 8} > 2(2 - \alpha),
+\end{equation*}
+and at $\alpha = 2$, $\beta_{\mathrm{Bochner}}(2, m) = \frac{16}{m+8}$.
+
+\subsection{Non-Asymptotic Two-Sided Phase Envelope (Theorem~\texorpdfstring{\ref{thm:dim_dep}}{1.6}(3))}
+
+\paragraph{Lower bound $\aR(m) \ge 2 + \frac{4}{\sqrt{m}+3}$ for all $m \ge 4$.}
+Write $s := \sqrt{m} \ge 2$ (so $m = s^2$) and $d := \alpha - 2 \in (0, \frac{4}{s+3}]$. Set the explicit multipliers
+\begin{equation}\label{eq:nonasymp_mult}
+  \mu_2 := d, \qquad \mu_1 := -\frac{d(d + 4/s)}{2}
+\end{equation}
+in the $3 \times 3$ matrix $M(\alpha, s^2, \mu_1, \mu_2)$ of \eqref{eq:M_def}. First, $M_{00} = \frac{d s^2}{s^2 - 1} > 0$, and $\det_2(M) = \frac{d(2s^2 - (s^2-1)d)}{s^2 - 1} > 0$ because $d \le \frac{4}{5} < 2$. Next, direct algebraic expansion yields
+\begin{align*}
+  \det(M) = \frac{d^2}{64 s^2 (s^2 - 1)}\Bigl(& (128s^3 - 256s + 128) - d(32s^4 + 80s^2 - 320s + 192) \\
+    &- d^2(24s^4 - 8s^3 + 56s^2 - 64s) - d^3(5s^4 + 4s^2)\Bigr),
+\end{align*}
+and the Schur-complement exponent \eqref{eq:beta_from_M} factors as
+\begin{equation*}
+  \beta(M) = \frac{d\bigl(4s - 4 - d(s^2 - 3s)\bigr)\bigl(d(s^2 + 3s) + 12s - 4\bigr)}{16 s^2 (d + 2)}.
+\end{equation*}
+Now reparametrize the entire domain $\{s \ge 2,\; 0 < d \le \frac{4}{s+3}\}$ bijectively by $s = 2 + t$ ($t \ge 0$) and $d = \frac{4}{(s+3)(1+v)}$ ($v \ge 0$). Clearing the strictly positive denominators $D^3 = (5 + t)^3 (1 + v)^3$ and $D = (5 + t)(1 + v)$, the numerators expand into polynomials in $(t, v)$ with \emph{strictly positive integer coefficients}:
+\begin{itemize}
+  \item For $\det(M)$: a 26-term polynomial in $(t, v)$ with constant term $2176$ and minimum coefficient $128$ (formally proved strictly positive for all $t, v \ge 0$ in Lean as \texttt{sos\_det3\_cleared\_pos}).
+  \item For the two factors of $\beta(M)$: $4t^2 v + 24 tv + 20t + 20v + 28 > 0$ and $12 t^2 v + 16 t^2 + 80 tv + 108 t + 100 v + 140 > 0$ (proved in Lean as \texttt{sos\_beta\_factors\_pos}).
+\end{itemize}
+Hence $M \succ 0$ and $\beta(M) > 0$ across the entire domain $m \ge 4$, $\alpha \in (2, 2 + \frac{4}{\sqrt{m}+3}]$, proving $\beta_*(\alpha, m) > 0$ by Lemma~\ref{lem:master_sos}.
+
+\paragraph{Upper bound $\aR(n) \le 2 + \frac{3}{n^{1/3}} + \frac{3}{n^{2/3}}$ for all $n \ge 27$, and exact $\alpha = 3$ transition at $n = 32$.}
+Let $n \ge 27$, set $r := n^{1/3} \ge 3$ (so $n = r^3$), and consider the Barenblatt profile $u_{\mathrm{Bar}}$ with $m := \frac{r^2}{2}$ and any $\alpha = 2 + \frac{3}{r} + \frac{3}{r^2} + w$ with $w \ge 0$. Notice $m\alpha > r^2 \ge 9 > 3$, so Lemma~\ref{lem:barenblatt_exact} and Lemma~\ref{lem:smooth_bar} apply. Writing $r = 3 + t$ ($t \ge 0$) and $A := \alpha r^2 = 2r^2 + 3r + 3 + w r^2$, multiplying $-P_{\mathrm{Bar},R}(\alpha, r^3, r^2/2)$ by $8$ produces a pure polynomial in $(t, w)$ with $38$ terms, constant term $31948$, and \emph{every coefficient strictly positive} (minimum coefficient $1$; formally proved in Lean as \texttt{barenblatt\_upper\_cleared\_pos}). Thus $P_{\mathrm{Bar},R} < 0$, whence $\beta_*(\alpha, n) < 0$ by Lemma~\ref{lem:smooth_bar}.
+
+Finally, at $\alpha = 3$, Lemma~\ref{lem:barenblatt_exact} gives
+\begin{equation*}
+  P_{\mathrm{Bar},R}(3, n, m) = (m - 1)\bigl(54 m^3 - (9n + 72)m^2 + (9n + 30)m + n^2 - 4\bigr).
+\end{equation*}
+For $n = 32$ and integer $m = 4$ (so $u_{\mathrm{Bar}}(x) = \tilde{c}_{32,4}(1 - |x|^2)_+^4 \in C^3(\R^{32})$ directly without boundary singularity), we obtain $P_{\mathrm{Bar},R}(3, 32, 4) = -36 < 0$ (\texttt{barenblatt\_alpha3\_dim32\_witness}), and since the denominator in \eqref{eq:bar_R} is $m(3m-3)(3m-2)(6m+n) = 4 \cdot 9 \cdot 10 \cdot 56 = 20160$, this yields $\beff(u_{\mathrm{Bar}}) = \frac{-72}{20160} = -\frac{1}{280} < 0$. Moreover, $P_{\mathrm{Bar},R}(3, n, 4) = 3(n^2 - 108n + 2420) = 3(n - 54)^2 - 1488$ is strictly negative for every integer $n \in [32, 76]$ (at both endpoints $n = 32$ and $n = 76$, $n^2 - 108n + 2420 = -12 < 0$), while for every $n \ge 64$, our upper bound $2 + \frac{3}{n^{1/3}} + \frac{3}{n^{2/3}} \le 2 + \frac{3}{4} + \frac{3}{16} = \frac{47}{16} < 3$ already implies $\aR(n) < 3$. Hence $\aR(n) < 3$ holds for every $n \ge 32$.
+
+Conversely, for any $1 \le n \le 31$, writing $m = 1 + x$ ($x > 0$) gives $P_{\mathrm{Bar},R}(3, n, 1+x) = x\, Q(n, x)$ where
+\begin{equation*}
+  Q(n, x) := n^2 - 9x(x + 1)\, n + (54x^3 + 90x^2 + 48x + 8).
+\end{equation*}
+For $x \in [0, \frac{11}{5}]$, the discriminant of $Q(\cdot, x)$ in $n$ satisfies
+\begin{equation*}
+  \operatorname{disc}_n(Q) = 81x^2\bigl(x^2 - \tfrac{2}{3}x - \tfrac{31}{9}\bigr) - 192x - 32 < 0,
+\end{equation*}
+because the convex quadratic $x^2 - \frac{2}{3}x - \frac{31}{9}$ equals $-\frac{31}{9} < 0$ at $x = 0$ and $-\frac{16}{225} < 0$ at $x = \frac{11}{5}$; thus $Q(n, x) > 0$ for all $n \in \R$. For $x > \frac{11}{5}$, we have $9x(x+1) > 9 \cdot \frac{11}{5} \cdot \frac{16}{5} = \frac{1584}{25} > 62 \ge n + 31$, so
+\begin{equation*}
+  Q(n, x) - Q(31, x) = (31 - n)\bigl(9x(x + 1) - (n + 31)\bigr) \ge 0.
+\end{equation*}
+Finally, $Q_{31}(x) := Q(31, x) = 54x^3 - 189x^2 - 231x + 969$ satisfies the exact sum-of-squares identity
+\begin{equation*}
+  15625\, Q_{31}(x) = (1350 x + 2943)(25 x - 71)^2 + 32925 x + 304962 > 0 \qquad (\forall x \ge 0),
+\end{equation*}
+verified in Lean as \texttt{barenblatt\_alpha3\_dim31\_pos}. Thus $P_{\mathrm{Bar},R}(3, n, m) > 0$ (hence $\beff > 0$) for all $m > 1$ whenever $1 \le n \le 31$. This completes the proof of Theorem~\ref{thm:dim_dep}.
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:manifold}}{1.7}: Weighted Riemannian Manifolds}
+
+Every sufficiency proof in Sections~3, 4, and 5 relies solely on Lemma~\ref{lem:hess_split}, Lemma~\ref{lem:ibp}, and Lemma~\ref{lem:master_sos}, all of which were established directly for any complete weighted Riemannian manifold $(M, g_M, e^{-\phi}\mathrm{d}\omega)$ with $\Ric_{m,n}(L) \ge 0$ and any real effective dimension $m > 1$ ($m \ge n$). Moreover, every algebraic nonnegativity proof in Regimes~1 and~2 of Section~3, the $\alpha = 3$ identity \eqref{eq:alpha3_sos}, the standard Bochner bound \eqref{eq:beta_bochner}, and the non-asymptotic certificate \eqref{eq:nonasymp_mult} holds for all real $m > 1$ (resp.\ $1 < m \le 4$ and $m \ge 4$), with no integrality assumption on $m$.
+
+To verify Theorem~\ref{thm:manifold}(2) uniformly for all real $m \in (1, 4]$ and $\alpha \in [1, 3]$, observe from \eqref{eq:M_unif_params} that $(3\alpha - 3)m + (6 - 2\alpha) \ge 0$, so $\mu_{1,\mathrm{mid}}(\alpha, m) \le 0$, and moreover
+\begin{equation}\label{eq:mu1_mid_bound}
+  \mu_{1,\mathrm{mid}}(\alpha, m) + \frac{4}{3}
+  = \frac{2(3 - \alpha)(m + 2)}{3\bigl((4\alpha - 3)m + 4(3 - \alpha)\bigr)} \ge 0
+  \qquad (\forall m > 1,\; \forall \alpha \in [1, 3]).
+\end{equation}
+Thus $\mu_1 = \mu_{1,\mathrm{mid}}(\alpha, m) \in [-\frac{4}{3}, 0]$ for every real $m > 1$ and $\alpha \in [1, 3]$. Substituting into \eqref{eq:beta_mu2_2overa} yields
+\begin{align*}
+  \beta\bigl(M_{\mathrm{unif}}(\alpha, m)\bigr)
+  &= \frac{16 + 8\mu_1 - (m - 1)\mu_1^2}{8}
+   \ge \frac{16 + 8\mu_1 - 3\mu_1^2}{8} \\
+  &= \frac{(4 - \mu_1)(4 + 3\mu_1)}{8} \ge 0
+  \qquad (\forall m \in (1, 4],\; \forall \alpha \in [1, 3]).
+\end{align*}
+This establishes Theorem~\ref{thm:manifold}(2) for all real effective dimensions $m \in (1, 4]$ (and also provides an alternative unified proof of Theorem~\ref{thm:renyi_low}(3) for $n \in \{2, 3, 4\}$).
+
+\section{Discussion, Open Problems, and Machine Verification}
+
+\paragraph{Remaining sharp questions.}
+Our results resolve the exact global phase diagrams for Tsallis entropy concavity in every dimension $n \ge 1$, for R\'enyi entropy concavity in dimensions $n \in \{1, 2, 3, 4\}$, for the low-order R\'enyi threshold $\aT(n)$ in every dimension $n \ge 1$, for Costa's classical entropy power ($\beta = 2$, unique Shannon rigidity), and for all dimension-free Tsallis and R\'enyi concavity inequalities. Two crisp quantitative questions remain open:
+\begin{enumerate}
+  \item For $n \ge 5$, determine the exact scaling exponent $\theta \in [\frac{1}{3}, \frac{1}{2}]$ of $\aR(n) - 2 = \Theta(n^{-\theta})$ inside our certified envelope \eqref{eq:envelope}, and pinpoint the smallest dimension $n_3 \in [5, 32]$ at which $h_3''(u_t) \le 0$ first fails.
+  \item Determine whether the closed-form 1D SOS exponent $\bSOS(\alpha, 1) = \frac{4}{3} - \frac{2\alpha}{9} + \frac{4}{9}\sqrt{2\alpha(3-\alpha)}$ is exact for all $\alpha \in (0, 3]$ (for instance, at $\alpha = 2$, $\bSOS(2, 1) = \frac{16}{9} \approx 1.77778$, while Barenblatt profiles already achieve $\approx 1.7790$).
+\end{enumerate}
+
+\paragraph{Reproducibility and four-layer machine verification.}
+All symbolic derivations, exact polynomial certificates, numerical quadratures, and formal proofs are publicly available under the MIT license at \url{https://github.com/lluiseriksson/renyi-tsallis-heat-concavity}. Verification is organized into four independent automated layers executed in continuous integration:
+\begin{enumerate}
+  \item \emph{Zero-float exact rational verification} (\texttt{verify/verify\_zero\_float.py}): self-audited AST signature $(0, 0, 0)$ (zero floating-point literals, zero floating-point calls, zero floating-point imports), executing $203$ exact \texttt{fractions.Fraction} certifications including Sylvester minors, all-positive-coefficient polynomial expansions (26-term SOS certificate and 38-term Barenblatt certificate), exact Student-$t$ and Barenblatt formulas, and a rigorous rational interval bound for $e^{-1/2} > 1/2$ certifying $N_{2,2}''(1) > 0$.
+  \item \emph{50-digit \texttt{mpmath} verification} (\texttt{verify/hp\_check.py}): $36$ independent 50-digit checks confirming radial Student-$t$ and Barenblatt quadratures against closed-form formulas to $> 35$ decimal digits, direct 50-digit heat-flow integrations verifying $N_{\alpha,2}''(t) > 0$ at finite $t > 0$ for both $\alpha > 1$ and $\alpha \in (0, 1)$, two-scale dilution at $(n=2, \alpha = 0.21)$, and $C^\infty$-smoothed Barenblatt negativity at $\alpha = 4, n = 1$.
+  \item \emph{Adversarial test suite} (\texttt{tests/test\_concavity.py}): $8$ \texttt{pytest -W error} tests including negative controls across every phase boundary and AST/interval domain guards.
+  \item \emph{Constructive Lean~4.36.0 \texttt{Init}-only formalization:} the modules \texttt{RenyiTsallisHeat.lean} and \texttt{AuditAxioms.lean} (in \texttt{lean/}) use no \texttt{Mathlib}, build with \texttt{-DwarningAsError=true} and zero \texttt{sorry}, \texttt{admit}, or \texttt{native\_decide}, and formally prove $28$ core algebraic identities and positivity theorems (via a verified polynomial normalizer) with all axioms inside $\{\mathrm{propext}, \mathrm{Quot.sound}\}$.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{ChengGeng2015}
+F.~Cheng and Y.~Geng,
+\emph{Higher order derivatives in Costa's entropy power inequality},
+IEEE Trans. Inform. Theory \textbf{61} (2015), no.~11, pp.~5892 to 5905.
+
+\bibitem{Costa1985}
+M.~H.~M.~Costa,
+\emph{A new entropy power inequality},
+IEEE Trans. Inform. Theory \textbf{31} (1985), no.~6, pp.~751 to 760.
+
+\bibitem{Dembo1989}
+A.~Dembo,
+\emph{Simple proof of the concavity of the entropy power with respect to added Gaussian noise},
+IEEE Trans. Inform. Theory \textbf{35} (1989), no.~4, pp.~887 to 888.
+
+\bibitem{Hung2022}
+L.-C.~Hung,
+\emph{Generalization of completely monotone conjecture for Tsallis entropy},
+arXiv:2212.09269, 2022.
+
+\bibitem{McKean1966}
+H.~P.~McKean,
+\emph{Speed of approach to equilibrium for Kac's caricature of a Maxwellian gas},
+Arch. Ration. Mech. Anal. \textbf{21} (1966), no.~5, pp.~343 to 367.
+
+\bibitem{Renyi1961}
+A.~R\'enyi,
+\emph{On measures of entropy and information},
+Proc. Fourth Berkeley Symp. Math. Stat. Probab., Vol.~1, Univ. California Press, 1961, pp.~547 to 561.
+
+\bibitem{SavareToscani2014}
+G.~Savar\'e and G.~Toscani,
+\emph{The concavity of R\'enyi entropy power},
+IEEE Trans. Inform. Theory \textbf{60} (2014), no.~5, pp.~2687 to 2693.
+
+\bibitem{Sun2026}
+L.~Sun,
+\emph{Concavity of Tsallis entropy and Tsallis entropy power along heat flow},
+arXiv:2601.12944v3, June 2026.
+
+\bibitem{Villani2000}
+C.~Villani,
+\emph{A short proof of the ``concavity of entropy power''},
+IEEE Trans. Inform. Theory \textbf{46} (2000), no.~4, pp.~1695 to 1696.
+
+\bibitem{WuYu2026}
+H.~Wu and L.~Yu,
+\emph{On the concavity of R\'enyi entropy and R\'enyi entropy power along heat flows on manifolds},
+arXiv:2611.13040v1, November 2026.
+
+\bibitem{WuYuGuo2025}
+H.~Wu, L.~Yu, and L.~Guo,
+\emph{On the complete monotonicity of R\'enyi entropy},
+IEEE Trans. Inform. Theory \textbf{71} (2025), no.~7, pp.~4895 to 4914.
+
+\end{thebibliography}
+
+\end{document}
