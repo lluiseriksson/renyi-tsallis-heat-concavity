@@ -1,8 +1,8 @@
 /-!
 # Exact Phase Diagrams for Tsallis Entropy, Rényi Entropy, and Costa Rényi Entropy Power Concavity
 
-Constructive Lean 4.36.0 (`Init`-only, zero `Mathlib`, zero `sorry`, zero `admit`,
-zero `native_decide`, axioms strictly subset of `{propext, Quot.sound}`) formalization
+Constructive Lean 4.36.0 (`Init`-only, zero `Mathlib`, complete proofs with no
+placeholders or compiler trust, axioms strictly subset of `{propext, Quot.sound}`) formalization
 of all core algebraic Sum-of-Squares identities, Sylvester minor factorizations,
 all-positive-coefficient polynomial certificates, Student-t and Barenblatt witness identities,
 two-scale dilution inequality, and Shannon rigidity sign theorems.
