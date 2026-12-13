@@ -71,8 +71,8 @@ jobs:
           fi
           count=$(grep -c "RenyiTsallisHeat\." audit.out)
           echo "Verified theorems: $count"
-          if [ "$count" -ne 28 ]; then
-            echo "ERROR: Expected 28 audited theorems, found $count"
+          if [ "$count" -ne 29 ]; then
+            echo "ERROR: Expected 29 audited theorems, found $count"
             exit 1
           fi
           echo "LEAN_AXIOM_AUDIT_PASS"

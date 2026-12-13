@@ -28,3 +28,4 @@ import RenyiTsallisHeat
 #print axioms RenyiTsallisHeat.shannon_rigidity_platykurtic_pos
 #print axioms RenyiTsallisHeat.shannon_rigidity_leptokurtic_pos
 #print axioms RenyiTsallisHeat.shannon_rigidity_unique_zero
+#print axioms RenyiTsallisHeat.beta_star_cliff_exact

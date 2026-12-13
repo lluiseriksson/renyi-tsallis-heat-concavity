@@ -750,4 +750,13 @@ theorem shannon_rigidity_unique_zero (p q : Int) :
     (-(1 * 1 - 3) * (p - q) ≤ 0 ∧ -(2 * 2 - 3) * (p - q) ≤ 0) ↔ p = q :=
   ⟨fun ⟨h1, h2⟩ => by omega, fun h => ⟨by omega, by omega⟩⟩
 
+theorem beta_star_cliff_exact (n : Int) :
+    n * ((2 * n ^ 2 + 1) - 2 * (n - 1) ^ 2) = n * (4 * n - 1) := by
+  let env : Nat → Int := fun _ => n
+  let en := V(0)
+  let lhs := en *ₑ ((K(2) *ₑ (en ^ₑ 2) +ₑ K(1)) -ₑ K(2) *ₑ ((en -ₑ K(1)) ^ₑ 2))
+  let rhs := en *ₑ (K(4) *ₑ en -ₑ K(1))
+  exact eq_of_norm_eq env lhs rhs (by decide)
+
 end RenyiTsallisHeat
+

@@ -528,6 +528,26 @@ def run_all_checks() -> int:
         assert beta_from_matrix(M3f, Fraction(3, 1), m_frac) == Fraction(2, 9) * (4 - m_frac)
         checks += 1
 
+    # 12. First-order discontinuous cliff at alpha_T^-(n) (Theorem 2(1))
+    for n_int in [2, 3, 4, 5, 10, 50]:
+        nf = Fraction(n_int, 1)
+        a_lo = alpha_T_minus(nf)
+        cliff = nf * (1 - a_lo)
+        assert cliff == nf * (4 * nf - 1) / (2 * nf * nf + 1)
+        assert Fraction(14, 9) <= cliff < Fraction(2, 1)
+        mv = Fraction(2 * n_int * n_int + 1, n_int - 1)
+        assert student_t_tsallis_num(a_lo, nf, mv) == 0
+        assert student_t_renyi_beta(a_lo, nf, mv) == cliff
+        # Check beta_low formula at midpoint of [a_lo, 1]
+        a_mid = (a_lo + 1) / 2
+        mu2_b = 2 * nf / (nf - 1)
+        mu1_b = -2 * nf * (2 * a_mid * nf + a_mid - 2 * nf + 2) / ((nf - 1) * (nf + 2))
+        M_low = bochner_sos_matrix(a_mid, nf, mu1_b, mu2_b)
+        b_schur = beta_from_matrix(M_low, a_mid, nf)
+        b_closed = nf * (1 - a_mid) + nf * (2 - a_mid) * ((2 * nf * nf + 1) * a_mid - 2 * (nf - 1) ** 2) / (2 * a_mid * (nf + 2) ** 2)
+        assert b_schur == b_closed and b_closed > 0
+        checks += 1
+
     print(f"VERIFY_ZERO_FLOAT_PASS: AST={ast_sig}, certified_checks={checks}")
     return checks
 

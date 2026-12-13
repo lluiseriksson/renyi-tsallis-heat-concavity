@@ -20,10 +20,10 @@ For smooth $\alpha$-admissible solutions of the linear heat equation $\partial_t
 
 | Layer | Files | Command | What is Certified |
 |---|---|---|---|
-| **Layer 1: Zero-Float Exact Rational** | `verify/verify_zero_float.py` | `python3 verify/verify_zero_float.py` | AST-audited `(0,0,0)` zero-float script; 203 exact `fractions.Fraction` checks (SOS identities, 26-term and 38-term positive-coefficient polynomials, Student-$t$/Barenblatt formulas, rational interval proof of $e^{-1/2} > 1/2$). |
+| **Layer 1: Zero-Float Exact Rational** | `verify/verify_zero_float.py` | `python3 verify/verify_zero_float.py` | AST-audited `(0,0,0)` zero-float script; 209 exact `fractions.Fraction` checks (SOS identities, 26-term and 38-term positive-coefficient polynomials, Student-$t$/Barenblatt formulas, rational interval proof of $e^{-1/2} > 1/2$). |
 | **Layer 2: 50-Digit High-Precision** | `verify/hp_check.py` | `python3 verify/hp_check.py` | 36 `mpmath` 50-digit checks (radial quadratures to $>35$ digits, finite-$t$ heat-flow convexity witnesses, two-scale dilution, $C^\infty$-smoothed Barenblatt witness). |
 | **Layer 3: Adversarial Test Suite** | `tests/test_concavity.py` | `pytest -W error -v` | 8 tests including adversarial negative controls across phase boundaries and AST/domain guards. |
-| **Layer 4: Lean 4.36.0 (`Init`-only)** | `lean/RenyiTsallisHeat.lean`, `lean/AuditAxioms.lean` | `cd lean && lake build RenyiTsallisHeat && lake env lean -DwarningAsError=true AuditAxioms.lean` | Zero `Mathlib`, `-DwarningAsError=true`, 0 `sorry`/`admit`/`native_decide`, 28 formally proved theorems with axioms strictly inside `{propext, Quot.sound}`. |
+| **Layer 4: Lean 4.36.0 (`Init`-only)** | `lean/RenyiTsallisHeat.lean`, `lean/AuditAxioms.lean` | `cd lean && lake build RenyiTsallisHeat && lake env lean -DwarningAsError=true AuditAxioms.lean` | Zero `Mathlib`, `-DwarningAsError=true`, 0 `sorry`/`admit`/`native_decide`, 29 formally proved algebraic theorems with axioms strictly inside `{propext, Quot.sound}`. |
 | **Manuscript** | `paper/main.tex`, `paper/main.pdf` | `cd paper && pdflatex main.tex` | Full self-contained mathematical paper (zero LaTeX warnings/overfull/underfull). |
 
 ## License
